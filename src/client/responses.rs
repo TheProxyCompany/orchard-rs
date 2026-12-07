@@ -2457,6 +2457,7 @@ impl Client {
             min_tool_calls: request.min_tool_calls.unwrap_or(1).max(1),
             max_tool_calls: request.max_tool_calls.unwrap_or(0).max(0),
             response_format_json,
+            embedding_token_limit: None,
             modal_options_json: String::new(),
             task_name: None,
             reasoning_effort,
