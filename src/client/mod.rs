@@ -819,16 +819,6 @@ impl Client {
 
     /// Generate embeddings for multiple text inputs in a single IPC request.
     pub async fn aembed_batch(&self, model_id: &str, texts: Vec<String>) -> Result<Vec<Vec<f32>>> {
-        self.aembed_batch_with_dimensions(model_id, texts, None)
-            .await
-    }
-
-    pub async fn aembed_batch_with_dimensions(
-        &self,
-        model_id: &str,
-        texts: Vec<String>,
-        dimensions: Option<u16>,
-    ) -> Result<Vec<Vec<f32>>> {
         if texts.is_empty() {
             return Ok(Vec::new());
         }
@@ -862,9 +852,7 @@ impl Client {
                 "Embedding prompt sent to PIE"
             );
 
-            let mut prompt = build_embedding_prompt_payload(text);
-            prompt.embedding_dimensions = dimensions;
-            prompt_payloads.push(prompt);
+            prompt_payloads.push(build_embedding_prompt_payload(text));
         }
 
         tracing::debug!(
@@ -1287,7 +1275,6 @@ fn build_chat_payload(
             .as_ref()
             .map(|rf| serde_json::to_string(rf).unwrap_or_default())
             .unwrap_or_default(),
-        embedding_dimensions: None,
         modal_options_json: String::new(),
         task_name: params.task_name,
         reasoning_effort,

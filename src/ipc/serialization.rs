@@ -78,8 +78,6 @@ pub struct PromptPayload {
     #[serde(default)]
     pub response_format_json: String,
     #[serde(default)]
-    pub embedding_dimensions: Option<u16>,
-    #[serde(default)]
     pub modal_options_json: String,
     #[serde(default)]
     pub task_name: Option<String>,
@@ -448,9 +446,6 @@ pub(crate) fn build_batch_request_payload_with_transport(
             "reasoning_effort": prompt.reasoning_effort,
             "prefix_cache": prompt.prefix_cache.unwrap_or(true),
         });
-        if let Some(dimensions) = prompt.embedding_dimensions {
-            prompt_meta["truncate_dim"] = json!(dimensions);
-        }
         prompt_meta["token_data_offset"] = json!(token_data_offset);
         prompt_meta["token_data_size"] = json!(token_data_size);
 
