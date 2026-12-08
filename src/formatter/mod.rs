@@ -140,7 +140,7 @@ fn determine_pantheon_profile(config: &serde_json::Value) -> Result<&str> {
         "llama" | "llama3" => "llama3",
         "moondream3" | "moondream" => "moondream3",
         "gemma3" | "gemma3_text" | "gemma" => "gemma3",
-        "gemma4" | "gemma4_text" => "gemma4",
+        "gemma4" | "gemma4_text" | "embedding_gemma2" | "embedding_gemma2_text" => "gemma4",
         "gemma4u" | "gemma4_unified" | "gemma4_unified_text" => "gemma4u",
         "qwen3_5" | "qwen3_5_text" | "qwen3_5_moe" => "qwen3_5",
         "qwen2" | "qwen" => "qwen2",

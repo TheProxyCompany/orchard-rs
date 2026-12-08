@@ -819,6 +819,15 @@ impl Client {
 
     /// Generate embeddings for multiple text inputs in a single IPC request.
     pub async fn aembed_batch(&self, model_id: &str, texts: Vec<String>) -> Result<Vec<Vec<f32>>> {
+        self.aembed_batch_with_limit(model_id, texts, None).await
+    }
+
+    pub async fn aembed_batch_with_limit(
+        &self,
+        model_id: &str,
+        texts: Vec<String>,
+        embedding_token_limit: Option<usize>,
+    ) -> Result<Vec<Vec<f32>>> {
         if texts.is_empty() {
             return Ok(Vec::new());
         }
@@ -852,7 +861,10 @@ impl Client {
                 "Embedding prompt sent to PIE"
             );
 
-            prompt_payloads.push(build_embedding_prompt_payload(text));
+            prompt_payloads.push(PromptPayload {
+                embedding_token_limit,
+                ..build_embedding_prompt_payload(text)
+            });
         }
 
         tracing::debug!(
@@ -1275,6 +1287,7 @@ fn build_chat_payload(
             .as_ref()
             .map(|rf| serde_json::to_string(rf).unwrap_or_default())
             .unwrap_or_default(),
+        embedding_token_limit: None,
         modal_options_json: String::new(),
         task_name: params.task_name,
         reasoning_effort,

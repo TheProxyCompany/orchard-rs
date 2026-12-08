@@ -13,6 +13,8 @@ use std::collections::BTreeMap;
 pub struct PromptPayload {
     pub prompt: String,
     #[serde(default)]
+    pub embedding_token_limit: Option<usize>,
+    #[serde(default)]
     pub image_buffers: Vec<Vec<u8>>,
     #[serde(default)]
     pub audio_buffers: Vec<Vec<u8>>,
@@ -446,6 +448,9 @@ pub(crate) fn build_batch_request_payload_with_transport(
             "reasoning_effort": prompt.reasoning_effort,
             "prefix_cache": prompt.prefix_cache.unwrap_or(true),
         });
+        if let Some(limit) = prompt.embedding_token_limit {
+            prompt_meta["embedding_token_limit"] = json!(limit);
+        }
         prompt_meta["token_data_offset"] = json!(token_data_offset);
         prompt_meta["token_data_size"] = json!(token_data_size);
 
