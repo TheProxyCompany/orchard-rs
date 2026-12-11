@@ -436,10 +436,10 @@ impl ModelRegistry {
     /// Set the IPC client for sending management commands to PIE.
     pub async fn set_ipc_client(&self, client: Arc<IPCClient>) {
         let mut ipc = self.ipc_client.write().await;
-        if ipc
-            .as_ref()
-            .is_some_and(|previous| Arc::ptr_eq(previous, &client))
-        {
+        if ipc.as_ref().is_some_and(|previous| {
+            Arc::ptr_eq(previous, &client) || previous.is_same_live_daemon(&client)
+        }) {
+            drop(ipc);
             return;
         }
         if let Some(previous) = ipc.replace(client) {

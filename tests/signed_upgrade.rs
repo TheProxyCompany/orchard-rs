@@ -294,6 +294,22 @@ async fn signed_release_replaces_a_running_legacy_install() {
     let model = std::env::var("ORCHARD_TEST_MODEL").unwrap();
     let registry = Arc::new(ModelRegistry::new().unwrap());
     let client = Client::connect(registry.clone()).await.unwrap();
+    let concurrent_clients =
+        futures::future::try_join_all((0..4).map(|_| Client::connect(Arc::clone(&registry))))
+            .await
+            .unwrap();
+    futures::future::try_join_all(
+        std::iter::once(&client)
+            .chain(concurrent_clients.iter())
+            .map(|_| registry.ensure_loaded(&model)),
+    )
+    .await
+    .unwrap();
+    assert!(registry.get_if_ready(&model).await.is_some());
+    let late_client = Client::connect(Arc::clone(&registry)).await.unwrap();
+    assert!(registry.get_if_ready(&model).await.is_some());
+    drop(late_client);
+    drop(concurrent_clients);
     generate(&client, &model, false).await;
     let mut peer = std::process::Command::new(std::env::current_exe().unwrap())
         .args([

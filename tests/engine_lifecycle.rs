@@ -43,7 +43,34 @@ fn concurrent_close_preserves_the_new_instance_lease() {
             "The constructor did not overtake the waiting close"
         );
         let registry = Arc::new(ModelRegistry::new().unwrap());
-        let client = Client::connect(registry).await?;
+        let client = Client::connect(Arc::clone(&registry)).await?;
+        let concurrent_clients =
+            futures::future::try_join_all((0..4).map(|_| Client::connect(Arc::clone(&registry))))
+                .await?;
+        if let Some(model) = std::env::var_os("HOME")
+            .map(std::path::PathBuf::from)
+            .and_then(|home| {
+                std::fs::read_dir(
+                    home.join(".cache/huggingface/hub/models--Qwen--Qwen3.5-4B/snapshots"),
+                )
+                .ok()
+            })
+            .and_then(|mut entries| entries.find_map(|entry| entry.ok().map(|e| e.path())))
+            .filter(|path| path.join("config.json").is_file())
+            .map(|path| path.to_string_lossy().into_owned())
+        {
+            futures::future::try_join_all(
+                std::iter::once(&client)
+                    .chain(concurrent_clients.iter())
+                    .map(|_| registry.ensure_loaded(&model)),
+            )
+            .await?;
+            assert!(registry.get_if_ready(&model).await.is_some());
+            let late_client = Client::connect(Arc::clone(&registry)).await?;
+            assert!(registry.get_if_ready(&model).await.is_some());
+            drop(late_client);
+        }
+        drop(concurrent_clients);
         let deadline = Instant::now() + Duration::from_secs(1);
         let mut replies = 0;
         while Instant::now() < deadline {

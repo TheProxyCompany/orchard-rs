@@ -226,6 +226,13 @@ impl IPCClient {
         Ok(work)
     }
 
+    pub(crate) fn is_same_live_daemon(&self, other: &Self) -> bool {
+        !self.engine_dead.load(Ordering::Acquire)
+            && self.connected_pid.is_some()
+            && self.connected_pid == other.connected_pid
+            && self.engine_pid_file.as_deref().and_then(read_pid_file) == self.connected_pid
+    }
+
     /// Get a clone of the management socket Arc for async operations.
     pub fn management_socket(&self) -> Arc<Mutex<Option<Socket>>> {
         Arc::clone(&self.management_socket)
