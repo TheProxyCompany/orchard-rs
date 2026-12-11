@@ -46,6 +46,7 @@ sha2 = "0.10"
 # Archive extraction
 flate2 = "1"
 tar = "0.4"
+tempfile = "3"
 
 # HuggingFace Hub integration
 hf-hub = { version = "0.5", features = ["tokio"] }
@@ -69,7 +70,6 @@ libc = "0.2"
 [dev-dependencies]
 hound = "3.5"
 tokio = { version = "1", features = ["full"] }
-tempfile = "3"
 ctor = "0.2"
 futures = "0.3"
 

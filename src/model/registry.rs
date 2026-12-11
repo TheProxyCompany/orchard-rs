@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::sync::{oneshot, Mutex, Notify, RwLock};
 
+use crate::engine::lifecycle::ActiveWorkGuard;
 use crate::error::Error;
 use crate::formatter::ChatFormatter;
 use crate::ipc::client::IPCClient;
@@ -166,6 +167,7 @@ impl ModelRegistry {
         options: crate::duplex::DuplexOptions,
     ) -> Result<crate::duplex::DuplexSession, Error> {
         options.validate()?;
+        let _work = ActiveWorkGuard::acquire()?;
         let info = self
             .ensure_prepared(&ModelLoadRequest {
                 model: model_id.into(),
@@ -291,6 +293,7 @@ impl ModelRegistry {
         model_id: &str,
         options: crate::diarization::DiarizationOptions,
     ) -> Result<crate::diarization::DiarizationSession, Error> {
+        let _work = ActiveWorkGuard::acquire()?;
         let info = self
             .ensure_prepared(&ModelLoadRequest {
                 model: model_id.into(),
@@ -433,7 +436,45 @@ impl ModelRegistry {
     /// Set the IPC client for sending management commands to PIE.
     pub async fn set_ipc_client(&self, client: Arc<IPCClient>) {
         let mut ipc = self.ipc_client.write().await;
-        *ipc = Some(client);
+        if ipc
+            .as_ref()
+            .is_some_and(|previous| Arc::ptr_eq(previous, &client))
+        {
+            return;
+        }
+        if let Some(previous) = ipc.replace(client) {
+            let mut entries = self.entries.write().await;
+            for entry in entries.values_mut() {
+                if matches!(
+                    entry.state,
+                    ModelLoadState::Ready | ModelLoadState::Activating
+                ) && entry.info.is_some()
+                {
+                    entry.state = ModelLoadState::Loading;
+                    entry.error = None;
+                    for waiter in entry.activation_waiters.drain(..) {
+                        let _ = waiter.send(Err("PIE connection changed during activation".into()));
+                    }
+                    entry.notify.notify_waiters();
+                }
+            }
+            drop(entries);
+            drop(ipc);
+            tokio::task::spawn_blocking(move || drop(previous));
+        }
+    }
+
+    pub(crate) async fn handle_connection_event(&self, channel: u64, event: &str, payload: &Value) {
+        let ipc = self.ipc_client.read().await;
+        if ipc.as_ref().map(|client| client.response_channel_id()) != Some(channel) {
+            return;
+        }
+        match event {
+            "model_loaded" => self.handle_model_loaded(payload).await,
+            "model_load_failed" => self.handle_model_load_failed(payload).await,
+            "engine_died" => self.handle_engine_died(payload).await,
+            _ => (),
+        }
     }
 
     /// Ensure a model is loaded and ready.
@@ -445,6 +486,7 @@ impl ModelRegistry {
     /// 4. Send load_model command to PIE
     /// 5. Wait for engine activation
     pub async fn ensure_loaded(&self, requested_model_id: &str) -> Result<ModelInfo, Error> {
+        let _work = ActiveWorkGuard::acquire()?;
         let (_state, canonical_id) = self
             .schedule_model(requested_model_id, false)
             .await
@@ -762,6 +804,7 @@ impl ModelRegistry {
 
     /// Wait for native activation of the same binding selected by schedule_request.
     pub async fn ensure_prepared(&self, request: &ModelLoadRequest) -> Result<ModelInfo, Error> {
+        let _work = ActiveWorkGuard::acquire()?;
         let (_, canonical_id) = Box::pin(self.schedule_request(request, false))
             .await
             .map_err(Error::ModelNotReady)?;

@@ -67,3 +67,74 @@ fn concurrent_close_preserves_the_new_instance_lease() {
         serde_json::json!({"passed": true, "pid": pid, "live_replies_after_close": replies, "graceful_final_exit": true})
     );
 }
+
+fn build_tar_gz(entries: &[(&str, &[u8])]) -> (Vec<u8>, String) {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use sha2::{Digest, Sha256};
+
+    let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+    {
+        let mut tar = tar::Builder::new(&mut encoder);
+        for (path, bytes) in entries {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(bytes.len() as u64);
+            header.set_mode(0o755);
+            header.set_cksum();
+            tar.append_data(&mut header, *path, *bytes)
+                .expect("append tar entry");
+        }
+        tar.finish().expect("finish tar");
+    }
+    let gz = encoder.finish().expect("finish gzip");
+    let digest: String = Sha256::digest(&gz)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    (gz, digest)
+}
+
+#[test]
+fn atomic_install_rejects_bad_hash_and_unsigned_binary_without_clobbering_live_install() {
+    let dir = tempfile::Builder::new().prefix("orf-").tempdir().unwrap();
+    let home = dir.path().to_path_buf();
+    std::fs::create_dir_all(home.join("bin")).unwrap();
+    let live_bin = home.join("bin/proxy_inference_engine");
+    std::fs::write(&live_bin, b"existing-working-pie").unwrap();
+    std::fs::write(home.join("version.txt"), "v2026.11.0").unwrap();
+
+    let fetcher = orchard::engine::EngineFetcher::with_home(home);
+    let (archive, valid_sha) =
+        build_tar_gz(&[("bin/proxy_inference_engine", b"#!/bin/sh\necho bad\n")]);
+
+    let bad_sha = "0".repeat(64);
+    let err = fetcher
+        .install_verified_archive(&archive, &bad_sha, "v2026.12.9")
+        .expect_err("bad sha256 must fail");
+    assert!(
+        matches!(err, orchard::Error::Integrity { .. }),
+        "got {err:?}"
+    );
+
+    let err = fetcher
+        .install_verified_archive(&archive, "", "v2026.12.9")
+        .expect_err("empty sha256 must fail");
+    assert!(
+        matches!(err, orchard::Error::InvalidManifest(_)),
+        "got {err:?}"
+    );
+
+    #[cfg(target_os = "macos")]
+    {
+        let err = fetcher
+            .install_verified_archive(&archive, &valid_sha, "v2026.12.9")
+            .expect_err("unsigned binary must fail codesign verification");
+        assert!(matches!(err, orchard::Error::Extract(_)), "got {err:?}");
+    }
+
+    assert_eq!(std::fs::read(&live_bin).unwrap(), b"existing-working-pie");
+    assert_eq!(
+        fetcher.get_installed_version().as_deref(),
+        Some("v2026.11.0")
+    );
+}
