@@ -2,7 +2,7 @@
 //!
 //! Uses NNG sockets with a dedicated listener thread for response handling.
 
-use crate::engine::lifecycle::{current_engine_pid_file, EnginePaths};
+use crate::engine::lifecycle::{current_engine_pid_file, ActiveWorkGuard, EnginePaths};
 use crate::engine::multiprocess::{pid_is_alive, read_pid_file};
 use crate::error::{Error, Result};
 use crate::ipc::endpoints::{management_url, request_url, response_url, EVENT_TOPIC_PREFIX};
@@ -175,10 +175,12 @@ pub struct IPCClient {
     /// socket is gone for good; send paths fail fast instead of hanging.
     engine_dead: Arc<AtomicBool>,
     engine_pid_file: Option<PathBuf>,
+    connected_pid: Option<u32>,
     event_callback: Option<EventCallback>,
 }
 
 struct ActiveRequest {
+    _work: ActiveWorkGuard,
     sender: mpsc::UnboundedSender<ResponseDelta>,
     remaining_finals: usize,
 }
@@ -197,6 +199,7 @@ impl IPCClient {
             should_stop: Arc::new(AtomicBool::new(false)),
             engine_dead: Arc::new(AtomicBool::new(false)),
             engine_pid_file: None,
+            connected_pid: None,
             event_callback: None,
         }
     }
@@ -206,6 +209,28 @@ impl IPCClient {
         let mut client = Self::new();
         client.event_callback = Some(callback);
         client
+    }
+
+    pub(crate) fn set_event_callback(&mut self, callback: EventCallback) {
+        self.event_callback = Some(callback);
+    }
+
+    pub(crate) fn admit(&self) -> Result<ActiveWorkGuard> {
+        let work = ActiveWorkGuard::acquire()?;
+        if self.engine_dead.load(Ordering::Acquire)
+            || self.connected_pid.is_some()
+                && self.engine_pid_file.as_deref().and_then(read_pid_file) != self.connected_pid
+        {
+            return Err(Error::EngineDead);
+        }
+        Ok(work)
+    }
+
+    pub(crate) fn is_same_live_daemon(&self, other: &Self) -> bool {
+        !self.engine_dead.load(Ordering::Acquire)
+            && self.connected_pid.is_some()
+            && self.connected_pid == other.connected_pid
+            && self.engine_pid_file.as_deref().and_then(read_pid_file) == self.connected_pid
     }
 
     /// Get a clone of the management socket Arc for async operations.
@@ -219,6 +244,7 @@ impl IPCClient {
 
     /// Connect to PIE IPC endpoints.
     pub fn connect(&mut self) -> Result<()> {
+        let _work = ActiveWorkGuard::acquire()?;
         let engine_pid_file = current_engine_pid_file()
             .or_else(|| EnginePaths::new().ok().map(|paths| paths.pid_file))
             .ok_or_else(|| Error::Internal("Cannot determine engine PID file path".into()))?;
@@ -257,6 +283,7 @@ impl IPCClient {
         // Start listener thread
         self.should_stop.store(false, Ordering::SeqCst);
         self.engine_dead.store(false, Ordering::SeqCst);
+        self.connected_pid = read_pid_file(&engine_pid_file);
         self.engine_pid_file = Some(engine_pid_file.clone());
         self.start_listener(engine_pid_file);
 
@@ -393,6 +420,7 @@ impl IPCClient {
             requests.insert(
                 request_id,
                 ActiveRequest {
+                    _work: self.admit()?,
                     sender: tx,
                     remaining_finals,
                 },
@@ -435,10 +463,12 @@ impl IPCClient {
         timeout: Duration,
     ) -> Result<Value> {
         let socket_arc = Arc::clone(&self.management_socket);
+        let work = self.admit()?;
         let engine_dead = Arc::clone(&self.engine_dead);
         let engine_pid_file = self.engine_pid_file.clone();
 
         tokio::task::spawn_blocking(move || {
+            let _work = work;
             blocking_management_exchange(
                 &socket_arc,
                 &engine_dead,
@@ -457,6 +487,7 @@ impl IPCClient {
         command: Value,
         timeout: Duration,
     ) -> Result<Value> {
+        let _work = self.admit()?;
         let engine_pid_file = self.engine_pid_file.as_deref().ok_or(Error::NotConnected)?;
         // Continuous audio and priority controls must not wait behind the
         // generic management mutex (model activation may hold it for seconds).
@@ -506,9 +537,7 @@ impl IPCClient {
         max_bytes: usize,
         handler: Arc<dyn Fn(ResponseDelta, bool) + Send + Sync>,
     ) -> Result<StreamResponseRoute> {
-        if self.engine_dead.load(Ordering::Acquire) {
-            return Err(Error::EngineDead);
-        }
+        let work = self.admit()?;
         let pid_file = self.engine_pid_file.clone().ok_or(Error::NotConnected)?;
         let channel_id = rand_u64();
         let url = crate::ipc::endpoints::pull_response_url(channel_id);
@@ -524,6 +553,13 @@ impl IPCClient {
         let handle = thread::Builder::new()
             .name(format!("orchard-{kind}-response"))
             .spawn(move || {
+                let mut work = Some(work);
+                let mut deliver = |delta: ResponseDelta, from_engine| {
+                    if delta.is_final_delta {
+                        drop(work.take());
+                    }
+                    handler(delta, from_engine);
+                };
                 let prefix = format!("resp:{channel_id:x}:");
                 while !worker_stop.load(Ordering::Acquire) {
                     match socket.receive() {
@@ -535,13 +571,13 @@ impl IPCClient {
                             match serde_json::from_slice::<ResponseDelta>(body) {
                                 Ok(delta) => {
                                     let finished = delta.is_final_delta;
-                                    handler(delta, true);
+                                    deliver(delta, true);
                                     if finished {
                                         break;
                                     }
                                 }
                                 Err(error) => {
-                                    handler(
+                                    deliver(
                                         ResponseDelta {
                                             request_id,
                                             is_final_delta: true,
@@ -559,7 +595,7 @@ impl IPCClient {
                         Err(SocketError::TIMED_OUT) => {}
                         Err(error) => {
                             if !worker_stop.load(Ordering::Acquire) {
-                                handler(
+                                deliver(
                                     ResponseDelta {
                                         request_id,
                                         is_final_delta: true,
@@ -578,7 +614,7 @@ impl IPCClient {
                         || read_pid_file(&pid_file) != original_pid
                         || !engine_process_is_alive(&pid_file)
                     {
-                        handler(
+                        deliver(
                             ResponseDelta {
                                 request_id,
                                 is_final_delta: true,
@@ -824,30 +860,16 @@ fn run_response_listener(
                         let request_id = delta.request_id;
                         let is_final = delta.is_final_delta;
 
-                        let sender = {
-                            let mut requests =
-                                active_requests.lock().unwrap_or_else(|e| e.into_inner());
-                            if let Some(entry) = requests.get_mut(&request_id) {
-                                if is_final {
-                                    entry.remaining_finals =
-                                        entry.remaining_finals.saturating_sub(1);
-                                    if entry.remaining_finals == 0 {
-                                        let sender = entry.sender.clone();
-                                        requests.remove(&request_id);
-                                        Some(sender)
-                                    } else {
-                                        Some(entry.sender.clone())
-                                    }
-                                } else {
-                                    Some(entry.sender.clone())
+                        let mut requests =
+                            active_requests.lock().unwrap_or_else(|e| e.into_inner());
+                        if let Some(entry) = requests.get_mut(&request_id) {
+                            let _ = entry.sender.send(delta);
+                            if is_final {
+                                entry.remaining_finals -= 1;
+                                if entry.remaining_finals == 0 {
+                                    requests.remove(&request_id);
                                 }
-                            } else {
-                                None
                             }
-                        };
-
-                        if let Some(tx) = sender {
-                            let _ = tx.send(delta);
                         }
                     } else {
                         tracing::warn!(
