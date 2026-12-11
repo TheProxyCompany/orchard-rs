@@ -443,14 +443,13 @@ impl InferenceEngine {
                         &desired_path,
                         &desired_fp,
                         &self.paths.binary_file,
-                    ) {
-                        if GLOBAL_CONTEXT.ref_count.load(Ordering::Acquire) <= 1 {
-                            if let Some(idle) = IdleDaemon::claim() {
-                                if self.retire_if_last_client(pid)? {
-                                    rollover = Some(idle);
-                                    engine_pid = None;
-                                    engine_running = false;
-                                }
+                    ) && GLOBAL_CONTEXT.ref_count.load(Ordering::Acquire) <= 1
+                    {
+                        if let Some(idle) = IdleDaemon::claim() {
+                            if self.retire_if_last_client(pid)? {
+                                rollover = Some(idle);
+                                engine_pid = None;
+                                engine_running = false;
                             }
                         }
                     }
