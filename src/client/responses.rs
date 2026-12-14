@@ -2279,7 +2279,7 @@ impl Client {
         model_id: &str,
         request: ResponsesRequest,
     ) -> Result<ResponsesResult> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let formatter = info.require_formatter()?;
         let request_model_id = info.model_id.as_str();
         let request_id = self.ipc.next_request_id();

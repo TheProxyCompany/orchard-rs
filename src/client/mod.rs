@@ -294,47 +294,29 @@ fn core_and_active_tool_schemas(params: &SamplingParams) -> (Vec<Value>, Vec<Val
     )
 }
 
-fn model_event_callback(registry: &Arc<ModelRegistry>) -> EventCallback {
+fn model_event_callback(registry: &Arc<ModelRegistry>, channel: u64) -> EventCallback {
     // Registry owns IPC; its callback must not own the registry back. Upgrade
     // only in the runtime task, so the last owner cannot drop on the IPC listener
     // thread and try to join that same listener during destruction.
     let registry_for_events = Arc::downgrade(registry);
     let runtime_handle = tokio::runtime::Handle::current();
-    let event_callback: EventCallback =
-        Arc::new(move |event_name: &str, payload: &Value| match event_name {
-            "model_loaded" => {
-                let registry = registry_for_events.clone();
-                let payload = payload.clone();
-                let handle = runtime_handle.clone();
-                handle.spawn(async move {
-                    if let Some(registry) = registry.upgrade() {
-                        registry.handle_model_loaded(&payload).await;
-                    }
-                });
+    Arc::new(move |event, payload| {
+        let event = match event {
+            "model_loaded" => "model_loaded",
+            "model_load_failed" => "model_load_failed",
+            "engine_died" => "engine_died",
+            _ => return,
+        };
+        let registry = registry_for_events.clone();
+        let payload = payload.clone();
+        runtime_handle.spawn(async move {
+            if let Some(registry) = registry.upgrade() {
+                registry
+                    .handle_connection_event(channel, event, &payload)
+                    .await;
             }
-            "model_load_failed" => {
-                let registry = registry_for_events.clone();
-                let payload = payload.clone();
-                let handle = runtime_handle.clone();
-                handle.spawn(async move {
-                    if let Some(registry) = registry.upgrade() {
-                        registry.handle_model_load_failed(&payload).await;
-                    }
-                });
-            }
-            "engine_died" => {
-                let registry = registry_for_events.clone();
-                let payload = payload.clone();
-                let handle = runtime_handle.clone();
-                handle.spawn(async move {
-                    if let Some(registry) = registry.upgrade() {
-                        registry.handle_engine_died(&payload).await;
-                    }
-                });
-            }
-            _ => {}
         });
-    event_callback
+    })
 }
 
 /// A high-level client for the Proxy Inference Engine.
@@ -378,8 +360,9 @@ impl Client {
     /// - Event callback for handling model lifecycle events
     /// - IPC client shared with registry for management commands
     pub async fn connect(registry: Arc<ModelRegistry>) -> Result<Self> {
-        let event_callback = model_event_callback(&registry);
-        let mut ipc = IPCClient::with_event_callback(event_callback);
+        let _work = crate::engine::lifecycle::ActiveWorkGuard::acquire()?;
+        let mut ipc = IPCClient::new();
+        ipc.set_event_callback(model_event_callback(&registry, ipc.response_channel_id()));
         ipc.connect()?;
         let ipc = Arc::new(ipc);
 
@@ -389,9 +372,20 @@ impl Client {
         Ok(Self { ipc, registry })
     }
 
+    async fn prepare_request(
+        &self,
+        model_id: &str,
+    ) -> Result<(
+        crate::engine::lifecycle::ActiveWorkGuard,
+        crate::model::registry::ModelInfo,
+    )> {
+        let work = self.ipc.admit()?;
+        Ok((work, self.registry.ensure_loaded(model_id).await?))
+    }
+
     /// Resolve control token capabilities for a model.
     pub async fn resolve_capabilities(&self, model_id: &str) -> Result<HashMap<String, i32>> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
 
         let capabilities = info.capabilities.as_ref().cloned().unwrap_or_default();
         let mut resolved = HashMap::new();
@@ -458,7 +452,7 @@ impl Client {
     ) -> Result<HashMap<String, Value>> {
         let deltas: Vec<ClientDelta> = deltas.into_iter().map(Into::into).collect();
         let deltas = deltas.as_slice();
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let formatter = info.require_formatter()?;
         let (thinking, _, _) = native_reasoning_settings(
             formatter,
@@ -511,7 +505,7 @@ impl Client {
         params: SamplingParams,
         stream: bool,
     ) -> Result<ChatResult> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let formatter = info.require_formatter()?;
         let request_model_id = info.model_id.as_str();
 
@@ -678,7 +672,7 @@ impl Client {
             )));
         }
 
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let formatter = info.require_formatter()?;
         let request_model_id = info.model_id.as_str();
 
@@ -832,7 +826,7 @@ impl Client {
             return Ok(Vec::new());
         }
 
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_model_id = info.model_id.as_str();
 
         let request_id = self.ipc.next_request_id();
@@ -891,7 +885,7 @@ impl Client {
         text: &str,
         options: Option<Value>,
     ) -> Result<Vec<ModalArtifact>> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_id = self.ipc.next_request_id();
         let mut options = options;
         let max_output_tokens = match options.as_mut() {
@@ -943,7 +937,7 @@ impl Client {
         prompt: &str,
         options: Option<Value>,
     ) -> Result<Vec<ModalArtifact>> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_id = self.ipc.next_request_id();
         let modal_options = modal_options_object(
             [
@@ -983,7 +977,7 @@ impl Client {
         prompt: &str,
         options: Option<Value>,
     ) -> Result<Vec<ModalArtifact>> {
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_id = self.ipc.next_request_id();
         let modal_options = modal_options_object(
             [
@@ -1020,7 +1014,7 @@ impl Client {
             return Ok(String::new());
         }
 
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_model_id = info.model_id.as_str();
 
         let request_id = self.ipc.next_request_id();
@@ -1145,7 +1139,7 @@ impl Client {
         if texts.is_empty() {
             return Ok(Vec::new());
         }
-        let info = self.registry.ensure_loaded(model_id).await?;
+        let (_work, info) = self.prepare_request(model_id).await?;
         let request_id = self.ipc.next_request_id();
         let prompt_payloads: Vec<_> = texts
             .iter()
