@@ -3,11 +3,11 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use hf_hub::api::tokio::{Api, ApiBuilder};
 use hf_hub::{Cache, Repo, RepoType};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::model::hf::HfHubClient;
 
 /// Result of resolving a model identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -24,7 +24,7 @@ pub struct ResolvedModel {
 /// Resolves model identifiers to local filesystem paths.
 pub struct ModelResolver {
     resolved_cache: HashMap<String, ResolvedModel>,
-    hf_api: Api,
+    hf_client: HfHubClient,
     hf_cache: Cache,
 }
 
@@ -44,9 +44,7 @@ impl ModelResolver {
         let hf_cache = Cache::from_env();
         Ok(Self {
             resolved_cache: HashMap::new(),
-            hf_api: ApiBuilder::from_env()
-                .build()
-                .map_err(|e| Error::HfApiInit(e.to_string()))?,
+            hf_client: HfHubClient::from_env()?,
             hf_cache,
         })
     }
@@ -161,16 +159,8 @@ impl ModelResolver {
     }
 
     async fn resolve_remote_hf_snapshot_root(&self, repo_id: &str) -> Result<PathBuf> {
-        let repo = self.hf_api.model(repo_id.to_string());
-        let mut repo_info: HubRepoInfo = repo
-            .info_request()
-            .query(&[("blobs", "true")])
-            .send()
-            .await
-            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e.to_string()))?
-            .json()
-            .await
-            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e.to_string()))?;
+        let (mut repo, mut repo_info): (_, HubRepoInfo) =
+            self.hf_client.fetch_repo_info(repo_id).await?;
 
         repo_info
             .siblings
@@ -493,11 +483,9 @@ impl ModelResolver {
             let source = if direct.is_file() {
                 direct
             } else {
-                self.hf_api
-                    .repo(repo.clone())
-                    .get(filename)
-                    .await
-                    .map_err(|e| Error::DownloadFailed(REPO.to_string(), e.to_string()))?
+                self.hf_client
+                    .get_file(repo.clone(), REPO, filename)
+                    .await?
             };
             let target = model_dir.join(filename);
             #[cfg(unix)]

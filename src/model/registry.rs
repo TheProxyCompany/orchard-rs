@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use hf_hub::api::tokio::ApiBuilder;
+use crate::model::hf::HfHubClient;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::sync::{oneshot, Mutex, Notify, RwLock};
@@ -1106,21 +1106,11 @@ impl ModelRegistry {
     ) -> Result<std::path::PathBuf, String> {
         tracing::info!("Downloading model from HuggingFace: {}", repo_id);
 
-        let api = ApiBuilder::from_env()
-            .with_progress(false)
-            .build()
-            .map_err(|e| format!("Failed to create HF API: {}", e))?;
-        let repo = api.model(repo_id.to_string());
-
-        let mut repo_info: RemoteRepoInfo = repo
-            .info_request()
-            .query(&[("blobs", "true")])
-            .send()
+        let client = HfHubClient::from_env().map_err(|e| e.to_string())?;
+        let (mut repo, mut repo_info): (_, RemoteRepoInfo) = client
+            .fetch_repo_info(repo_id)
             .await
-            .map_err(|e| format!("Failed to query repo info: {}", e))?
-            .json()
-            .await
-            .map_err(|e| format!("Failed to decode repo info: {}", e))?;
+            .map_err(|e| e.to_string())?;
 
         if repo_info.siblings.is_empty() {
             return Err("Repository has no downloadable files".to_string());

@@ -1,5 +1,6 @@
 //! Model management for Orchard.
 
+pub(crate) mod hf;
 pub mod registry;
 pub mod resolver;
 
