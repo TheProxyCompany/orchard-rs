@@ -62,11 +62,11 @@ fn pid_is_zombie(_pid: u32) -> bool {
     false
 }
 
-/// Check if a PID belongs to the PIE engine binary.
+/// Return the executable path of `pid` when available from the OS.
 #[cfg(target_os = "macos")]
-pub fn pid_is_engine(pid: u32) -> bool {
+pub fn pid_executable_path(pid: u32) -> Option<std::path::PathBuf> {
     if pid == 0 {
-        return false;
+        return None;
     }
 
     let mut buf = vec![0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
@@ -78,12 +78,30 @@ pub fn pid_is_engine(pid: u32) -> bool {
         )
     };
     if result <= 0 {
-        return false;
+        return None;
     }
 
     let cstr = unsafe { std::ffi::CStr::from_ptr(buf.as_ptr() as *const i8) };
-    let path = cstr.to_string_lossy();
-    path.ends_with("/proxy_inference_engine")
+    Some(std::path::PathBuf::from(
+        cstr.to_string_lossy().into_owned(),
+    ))
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn pid_executable_path(_pid: u32) -> Option<std::path::PathBuf> {
+    None
+}
+
+/// Check if a PID belongs to the PIE engine binary.
+#[cfg(target_os = "macos")]
+pub fn pid_is_engine(pid: u32) -> bool {
+    pid_executable_path(pid)
+        .and_then(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .map(|name| name == "proxy_inference_engine")
+        })
+        .unwrap_or(false)
 }
 
 #[cfg(not(target_os = "macos"))]
