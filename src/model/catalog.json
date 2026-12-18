@@ -1,5 +1,13 @@
 [
   {
+    "id": "caramel-2",
+    "family": "caramel",
+    "name": "Caramel 2",
+    "model": "naklecha/caramel-2",
+    "profile": "caramel2",
+    "capabilities": {"text_to_speech": true, "audio_output": true, "media_only": true}
+  },
+  {
     "id": "gemma-4-12b",
     "family": "gemma",
     "name": "Gemma 4 12B",
