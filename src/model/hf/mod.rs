@@ -125,7 +125,7 @@ impl HfHubClient {
         let metadata_url =
             self.http
                 .file_url(&spec, snapshot.unwrap_or(spec.revision()), filename)?;
-        let metadata = self
+        let mut metadata = self
             .http
             .fetch_metadata(metadata_url.as_str(), token.as_deref())
             .await?;
@@ -151,40 +151,57 @@ impl HfHubClient {
             let length = (metadata.size - start).min(CHUNK_SIZE);
             let stop = start + length - 1;
             let range = format!("bytes={start}-{stop}");
-            let response = self
-                .http
-                .send_get(commit_url.as_str(), token.as_deref(), Some(&range), false)
-                .await?;
-            let mut response = check_status(response).await?;
+            let mut response = match metadata.full_response.take() {
+                Some(response) => response,
+                None => {
+                    check_status(
+                        self.http
+                            .send_get(commit_url.as_str(), token.as_deref(), Some(&range), false)
+                            .await?,
+                    )
+                    .await?
+                }
+            };
             let expected = format!("bytes {start}-{stop}/{}", metadata.size);
-            if response.status() != reqwest::StatusCode::PARTIAL_CONTENT
-                || response
+            let (mut offset, end) = if response.status() == reqwest::StatusCode::OK
+                && !response
+                    .headers()
+                    .contains_key(reqwest::header::CONTENT_RANGE)
+                && response.content_length() == Some(metadata.size as u64)
+            {
+                (0, metadata.size)
+            } else if response.status() == reqwest::StatusCode::PARTIAL_CONTENT
+                && response
                     .headers()
                     .get(reqwest::header::CONTENT_RANGE)
-                    .is_none_or(|value| value != expected.as_str())
+                    .is_some_and(|value| value == expected.as_str())
             {
+                (start, stop + 1)
+            } else {
                 return Err(RequestError::Protocol(format!(
                     "Expected Hub range {expected}"
                 )));
-            }
+            };
             writer.seek_to(start).await?;
-            let mut written = 0usize;
             while let Some(chunk) = response.chunk().await? {
-                if chunk.len() > length - written {
+                if chunk.len() > end - offset {
                     return Err(RequestError::Protocol(format!(
                         "Excess chunk data at byte {start}"
                     )));
                 }
-                writer.write_bytes(&chunk).await?;
-                written += chunk.len();
-                progress.update(chunk.len()).await;
+                let remaining = &chunk[start.saturating_sub(offset).min(chunk.len())..];
+                offset += chunk.len();
+                if !remaining.is_empty() {
+                    writer.write_bytes(remaining).await?;
+                    progress.update(remaining.len()).await;
+                }
             }
-            if written != length {
+            if offset != end {
                 return Err(RequestError::Protocol(format!(
                     "Incomplete chunk at byte {start}"
                 )));
             }
-            start = stop + 1;
+            start = end;
             writer.commit(start).await?;
         }
         progress.finish().await;

@@ -35,6 +35,7 @@ pub(super) struct FileMetadata {
     pub(super) commit_hash: String,
     pub(super) etag: String,
     pub(super) size: usize,
+    pub(super) full_response: Option<Response>,
 }
 
 #[derive(Clone, Debug)]
@@ -170,6 +171,20 @@ impl HubHttp {
         }
         let etag = etag.to_owned();
         let headers = final_response.headers();
+        if final_response.status() == StatusCode::OK && !headers.contains_key(CONTENT_RANGE) {
+            if let Some(size) = final_response
+                .content_length()
+                .and_then(|length| usize::try_from(length).ok())
+                .filter(|size| *size > 0)
+            {
+                return Ok(FileMetadata {
+                    commit_hash,
+                    etag,
+                    size,
+                    full_response: Some(final_response),
+                });
+            }
+        }
         let size = match final_response.status() {
             StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::OK => {
                 let range = headers.get(CONTENT_RANGE);
@@ -215,6 +230,7 @@ impl HubHttp {
             commit_hash,
             etag,
             size,
+            full_response: None,
         })
     }
 }
