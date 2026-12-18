@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::ErrorKind;
+use std::io::{ErrorKind, Write};
 use std::path::{Component, Path, PathBuf};
 
 use hf_hub::{Cache, Repo};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::model::ModelResolver;
@@ -32,6 +32,14 @@ pub(super) struct ListedSnapshot {
     pub planned: Option<BTreeMap<String, Option<u64>>>,
 }
 
+#[derive(Deserialize, Serialize)]
+enum PublishedManifest {
+    #[serde(rename = "external")]
+    External,
+    #[serde(untagged)]
+    Files(BTreeMap<String, Option<u64>>),
+}
+
 impl ListedSnapshot {
     pub fn plan(&mut self, cache: &Cache, spec: &Repo, filenames: &[&str]) -> Result<()> {
         let mut selected = BTreeMap::new();
@@ -48,11 +56,22 @@ impl ListedSnapshot {
         if selected.is_empty() {
             return Err(Error::InvalidManifest("Empty Hub snapshot plan".into()));
         }
-        write_manifest(
-            &manifest_dir(cache, spec),
-            &format!("{}.plan", self.sha),
-            &selected,
-        )?;
+        let dir = manifest_dir(cache, spec);
+        let root = cache.repo(spec.clone()).pointer_path(&self.sha);
+        let published = dir.join(&self.sha);
+        if root.is_dir()
+            && !published.try_exists()?
+            && published_snapshot(cache, spec)?.as_ref() == Some(&root)
+        {
+            if let Err(error) =
+                staged_manifest(&dir, &PublishedManifest::External)?.persist_noclobber(published)
+            {
+                if error.error.kind() != ErrorKind::AlreadyExists {
+                    return Err(error.error.into());
+                }
+            }
+        }
+        write_manifest(&dir, &format!("{}.plan", self.sha), &selected)?;
         self.planned = Some(selected);
         Ok(())
     }
@@ -69,7 +88,7 @@ impl ListedSnapshot {
         }
         let dir = manifest_dir(cache, spec);
         write_manifest(&dir, &self.sha, selected)?;
-        repo.create_ref(&self.sha)?;
+        publish_ref(cache, spec, &self.sha)?;
         match fs::remove_file(dir.join(&self.sha).with_extension("plan")) {
             Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.into()),
             _ => {}
@@ -82,21 +101,42 @@ fn manifest_dir(cache: &Cache, spec: &Repo) -> PathBuf {
     cache.path().join(spec.folder_name()).join("orchard")
 }
 
-fn write_manifest(dir: &Path, name: &str, files: &BTreeMap<String, Option<u64>>) -> Result<()> {
+pub(super) fn publish_ref(cache: &Cache, spec: &Repo, sha: &str) -> std::io::Result<()> {
+    if !valid_filename(spec.revision()) || !valid_commit(sha) {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    let path = cache
+        .path()
+        .join(spec.folder_name())
+        .join("refs")
+        .join(spec.revision());
+    let dir = path.parent().ok_or(ErrorKind::InvalidInput)?;
     fs::create_dir_all(dir)?;
     let mut temporary = tempfile::NamedTempFile::new_in(dir)?;
-    serde_json::to_writer(&mut temporary, files)?;
-    temporary
+    temporary.write_all(sha.as_bytes())?;
+    temporary.persist(path).map_err(|error| error.error)?;
+    Ok(())
+}
+
+fn write_manifest(dir: &Path, name: &str, files: &BTreeMap<String, Option<u64>>) -> Result<()> {
+    staged_manifest(dir, files)?
         .persist(dir.join(name))
         .map_err(|error| error.error)?;
     Ok(())
 }
 
-fn valid_filename(name: &str) -> bool {
-    !name.is_empty()
-        && Path::new(name)
-            .components()
-            .all(|part| matches!(part, Component::Normal(_)))
+fn staged_manifest(dir: &Path, files: &impl Serialize) -> Result<tempfile::NamedTempFile> {
+    fs::create_dir_all(dir)?;
+    let mut temporary = tempfile::NamedTempFile::new_in(dir)?;
+    serde_json::to_writer(&mut temporary, files)?;
+    Ok(temporary)
+}
+
+pub(super) fn valid_filename(name: &str) -> bool {
+    !name.contains('\\')
+        && name.split('/').all(|segment| {
+            matches!(Path::new(segment).components().next(), Some(Component::Normal(value)) if value == segment)
+        })
 }
 
 pub(super) fn valid_commit(sha: &str) -> bool {
@@ -120,7 +160,10 @@ pub fn is_model_cached(cache: &Cache, repo_id: &str) -> bool {
 }
 
 pub(crate) fn cached_snapshot(cache: &Cache, repo_id: &str) -> Result<Option<PathBuf>> {
-    let spec = Repo::model(repo_id.to_owned());
+    published_snapshot(cache, &Repo::model(repo_id.to_owned()))
+}
+
+fn published_snapshot(cache: &Cache, spec: &Repo) -> Result<Option<PathBuf>> {
     let refs = cache.path().join(spec.folder_name()).join("refs");
     let Ok(revision) = fs::read_to_string(refs.join(spec.revision())) else {
         return Ok(None);
@@ -133,11 +176,15 @@ pub(crate) fn cached_snapshot(cache: &Cache, repo_id: &str) -> Result<Option<Pat
     if !root.is_dir() {
         return Ok(None);
     }
-    let manifest = manifest_dir(cache, &spec).join(sha);
+    let manifest = manifest_dir(cache, spec).join(sha);
     let complete = match fs::read(&manifest) {
         Ok(bytes) => {
-            let Ok(files) = serde_json::from_slice::<BTreeMap<String, Option<u64>>>(&bytes) else {
-                return Ok(None);
+            let files = match serde_json::from_slice::<PublishedManifest>(&bytes) {
+                Ok(PublishedManifest::Files(files)) => files,
+                Ok(PublishedManifest::External) => {
+                    return Ok(ModelResolver::is_hf_snapshot_complete(&root)?.then_some(root))
+                }
+                Err(_) => return Ok(None),
             };
             let has_weights_or_index = files.keys().any(|name| {
                 (is_model_asset(name) && name != "config.json")

@@ -119,6 +119,9 @@ impl HfHubClient {
         token: Option<String>,
         mut progress: P,
     ) -> std::result::Result<PathBuf, RequestError> {
+        if !snapshot::valid_filename(filename) {
+            return Err(RequestError::Protocol("Invalid Hub filename".into()));
+        }
         let metadata_url =
             self.http
                 .file_url(&spec, snapshot.unwrap_or(spec.revision()), filename)?;
@@ -137,7 +140,7 @@ impl HfHubClient {
             ));
         }
         let commit_url = self.http.file_url(&spec, &metadata.commit_hash, filename)?;
-        let cache = self.cache.repo(spec);
+        let cache = self.cache.repo(spec.clone());
         let mut writer = PartWriter::open(cache.blob_path(&metadata.etag), metadata.size)
             .await
             .map_err(RequestError::Protocol)?;
@@ -145,21 +148,38 @@ impl HfHubClient {
         progress.init(metadata.size, filename).await;
         progress.update(start).await;
         while start < metadata.size {
-            let stop = (start + CHUNK_SIZE).min(metadata.size) - 1;
+            let length = (metadata.size - start).min(CHUNK_SIZE);
+            let stop = start + length - 1;
             let range = format!("bytes={start}-{stop}");
             let response = self
                 .http
                 .send_get(commit_url.as_str(), token.as_deref(), Some(&range), false)
                 .await?;
             let mut response = check_status(response).await?;
+            let expected = format!("bytes {start}-{stop}/{}", metadata.size);
+            if response.status() != reqwest::StatusCode::PARTIAL_CONTENT
+                || response
+                    .headers()
+                    .get(reqwest::header::CONTENT_RANGE)
+                    .is_none_or(|value| value != expected.as_str())
+            {
+                return Err(RequestError::Protocol(format!(
+                    "Expected Hub range {expected}"
+                )));
+            }
             writer.seek_to(start).await?;
             let mut written = 0usize;
             while let Some(chunk) = response.chunk().await? {
+                if chunk.len() > length - written {
+                    return Err(RequestError::Protocol(format!(
+                        "Excess chunk data at byte {start}"
+                    )));
+                }
                 writer.write_bytes(&chunk).await?;
                 written += chunk.len();
                 progress.update(chunk.len()).await;
             }
-            if written != stop - start + 1 {
+            if written != length {
                 return Err(RequestError::Protocol(format!(
                     "Incomplete chunk at byte {start}"
                 )));
@@ -171,7 +191,7 @@ impl HfHubClient {
         let pointer_path = cache.pointer_path(&metadata.commit_hash).join(filename);
         writer.finalize(&pointer_path).await?;
         if publish_ref {
-            cache.create_ref(&metadata.commit_hash)?;
+            snapshot::publish_ref(&self.cache, &spec, &metadata.commit_hash)?;
         }
         Ok(pointer_path)
     }
@@ -227,13 +247,15 @@ impl ResolvedHubRepo {
         filename: &str,
         progress: P,
     ) -> std::result::Result<PathBuf, String> {
+        if !snapshot::valid_filename(filename) {
+            return Err("Invalid Hub filename".into());
+        }
         let cache = self.client.cache.repo(self.spec.clone());
         if let Some(snapshot) = &self.snapshot {
             let cached = cache.pointer_path(&snapshot.sha).join(filename);
             if snapshot::materialized(&cached, snapshot.files.get(filename).copied().flatten()) {
                 if snapshot.planned.is_none() {
-                    cache
-                        .create_ref(&snapshot.sha)
+                    snapshot::publish_ref(&self.client.cache, &self.spec, &snapshot.sha)
                         .map_err(|error| error.to_string())?;
                 }
                 return Ok(cached);

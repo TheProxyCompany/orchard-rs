@@ -7,7 +7,7 @@ use hf_hub::{Cache, Repo, RepoType};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
-use crate::model::hf::{model_download_file, HfHubClient};
+use crate::model::hf::HfHubClient;
 
 /// Result of resolving a model identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -153,7 +153,7 @@ impl ModelResolver {
 
         repo_info
             .siblings
-            .retain(|file| model_download_file(&file.rfilename));
+            .retain(|file| Self::should_download_hf_file(&file.rfilename));
         repo_info.siblings.sort_by(|left, right| {
             Self::hf_file_priority(left.rfilename.as_str())
                 .cmp(&Self::hf_file_priority(right.rfilename.as_str()))
@@ -394,6 +394,24 @@ impl ModelResolver {
             && candidate
                 .metadata()
                 .is_ok_and(|metadata| metadata.len() > 0)
+    }
+
+    fn should_download_hf_file(path: &str) -> bool {
+        [
+            ".json",
+            ".safetensors",
+            ".py",
+            ".tiktoken",
+            ".txt",
+            ".jsonl",
+            ".jinja",
+        ]
+        .iter()
+        .any(|suffix| path.ends_with(suffix))
+            || matches!(
+                path.rsplit('/').next(),
+                Some("tokenizer.model" | "tiktoken.model")
+            )
     }
 
     fn hf_file_priority(path: &str) -> u8 {

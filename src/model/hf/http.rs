@@ -2,6 +2,11 @@ use reqwest::header::{
     HeaderMap, HeaderName, CONTENT_LENGTH, CONTENT_RANGE, ETAG, LOCATION, RANGE,
 };
 use reqwest::{redirect::Policy, Client, Response, StatusCode, Url};
+use std::time::Duration;
+use tokio::time::timeout;
+
+const DIAGNOSTIC_LIMIT: usize = 4096;
+const BODY_DEADLINE: Duration = Duration::from_secs(5);
 
 const X_REPO_COMMIT: HeaderName = HeaderName::from_static("x-repo-commit");
 const X_LINKED_ETAG: HeaderName = HeaderName::from_static("x-linked-etag");
@@ -53,6 +58,7 @@ impl HubHttp {
         let client = Client::builder()
             .user_agent(concat!("orchard-rs/", env!("CARGO_PKG_VERSION")))
             .redirect(Policy::none())
+            .read_timeout(Duration::from_secs(60))
             .build()
             .map_err(|error| error.to_string())?;
         Ok(Self {
@@ -149,12 +155,20 @@ impl HubHttp {
         } else {
             header_value(final_response.headers(), &ETAG)?
         }
-        .replace('"', "");
+        .trim();
+        let etag = etag.strip_prefix("W/").unwrap_or(etag).trim_matches('"');
+        if etag.contains('/') || etag.contains("..") || !super::snapshot::valid_filename(etag) {
+            return Err(RequestError::Protocol("Invalid Hub ETag".into()));
+        }
         let commit_hash = if hub_headers.contains_key(&X_REPO_COMMIT) {
             header_value(&hub_headers, &X_REPO_COMMIT)?.to_owned()
         } else {
             header_value(final_response.headers(), &X_REPO_COMMIT)?.to_owned()
         };
+        if !super::snapshot::valid_commit(&commit_hash) {
+            return Err(RequestError::Protocol("Invalid Hub file commit".into()));
+        }
+        let etag = etag.to_owned();
         let headers = final_response.headers();
         let size = match final_response.status() {
             StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::OK => {
@@ -171,13 +185,18 @@ impl HubHttp {
                         "Expected an empty Hub response".into(),
                     ));
                 }
-                while let Some(chunk) = final_response.chunk().await? {
-                    if !chunk.is_empty() {
-                        return Err(RequestError::Protocol(
-                            "Expected an empty Hub response".into(),
-                        ));
+                timeout(BODY_DEADLINE, async {
+                    while let Some(chunk) = final_response.chunk().await? {
+                        if !chunk.is_empty() {
+                            return Err(RequestError::Protocol(
+                                "Expected an empty Hub response".into(),
+                            ));
+                        }
                     }
-                }
+                    Ok(())
+                })
+                .await
+                .map_err(|_| RequestError::Protocol("Empty Hub response timed out".into()))??;
                 0
             }
             StatusCode::PARTIAL_CONTENT => header_value(headers, &CONTENT_RANGE)?
@@ -214,12 +233,22 @@ fn header_value<'a>(headers: &'a HeaderMap, name: &HeaderName) -> Result<&'a str
         .map_err(|_| RequestError::Protocol(format!("Header {name} is invalid")))
 }
 
-pub(super) async fn check_status(response: Response) -> Result<Response, RequestError> {
+pub(super) async fn check_status(mut response: Response) -> Result<Response, RequestError> {
     let status = response.status();
     if status.is_success() || status.is_redirection() {
         return Ok(response);
     }
-    let body = response.text().await.unwrap_or_default();
+    let mut prefix = Vec::new();
+    let _ = timeout(BODY_DEADLINE, async {
+        while prefix.len() < DIAGNOSTIC_LIMIT {
+            let Ok(Some(chunk)) = response.chunk().await else {
+                break;
+            };
+            prefix.extend_from_slice(&chunk[..chunk.len().min(DIAGNOSTIC_LIMIT - prefix.len())]);
+        }
+    })
+    .await;
+    let body = String::from_utf8_lossy(&prefix);
     let label = match status.canonical_reason() {
         Some(reason) => format!("HTTP {} {reason}", status.as_u16()),
         None => format!("HTTP {}", status.as_u16()),
