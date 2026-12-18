@@ -60,6 +60,23 @@ impl HubHttp {
         })
     }
 
+    pub(super) fn file_url(
+        &self,
+        spec: &hf_hub::Repo,
+        revision: &str,
+        filename: &str,
+    ) -> Result<Url, RequestError> {
+        let mut url = self.origin.clone();
+        url.path_segments_mut()
+            .map_err(|_| RequestError::Protocol("Invalid Hub endpoint".into()))?
+            .pop_if_empty()
+            .extend(spec.url().split('/'))
+            .push("resolve")
+            .push(revision)
+            .extend(filename.split('/'));
+        Ok(url)
+    }
+
     pub(super) async fn send_get(
         &self,
         url: &str,
@@ -78,7 +95,7 @@ impl HubHttp {
             if let Some(byte_range) = range {
                 request = request.header(RANGE, byte_range);
             }
-            let response = check_status(request.send().await?).await?;
+            let response = request.send().await?;
             if !response.status().is_redirection() {
                 return Ok(response);
             }
@@ -112,6 +129,16 @@ impl HubHttp {
                 .await?
         } else {
             hub_response
+        };
+        let final_response = if final_response.status() == StatusCode::RANGE_NOT_SATISFIABLE
+            && final_response
+                .headers()
+                .get(CONTENT_RANGE)
+                .is_some_and(|value| value == "bytes */0")
+        {
+            final_response
+        } else {
+            check_status(final_response).await?
         };
         let etag_raw = if hub_headers.contains_key(&X_LINKED_ETAG) {
             header_value(&hub_headers, &X_LINKED_ETAG)?
@@ -152,7 +179,7 @@ fn header_value<'a>(headers: &'a HeaderMap, name: &HeaderName) -> Result<&'a str
         .map_err(|_| RequestError::Protocol(format!("Header {name} is invalid")))
 }
 
-async fn check_status(response: Response) -> Result<Response, RequestError> {
+pub(super) async fn check_status(response: Response) -> Result<Response, RequestError> {
     let status = response.status();
     if status.is_success() || status.is_redirection() {
         return Ok(response);
