@@ -3,7 +3,7 @@
 use crate::{Error, ModelInfo, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AudioGeometry {
@@ -18,6 +18,12 @@ pub struct ModelOperations {
     pub operations: BTreeSet<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio: Option<AudioGeometry>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub voices: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub voice_aliases: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub tones: BTreeSet<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_speakers: Option<usize>,
     /// Some profiles expose caption/point tasks in addition to image chat.
@@ -51,6 +57,7 @@ impl ModelOperations {
         };
         if has_formatter
             && !native("speech_to_text")
+            && !native("audio_generation")
             && profile.get("duplex").is_none()
             && profile.get("diarization").is_none()
         {
@@ -71,6 +78,39 @@ impl ModelOperations {
         if native("captioning") {
             add("vision_caption");
             result.vision_tasks = true;
+        }
+        if native("audio_generation") {
+            let generation = &profile["audio_generation"];
+            let names = |key: &str| {
+                generation[key]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            };
+            result.voices = names("voices");
+            result.tones = names("tones");
+            result.voice_aliases = generation["voice_aliases"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter_map(|(name, target)| Some((name.clone(), target.as_str()?.into())))
+                .collect();
+            if let Some(rate) = profile["audio_generation"]["output"]["sample_rate"].as_u64() {
+                result.audio = Some(AudioGeometry {
+                    sample_rate: rate as u32,
+                    channels: 1,
+                    frame_samples: None,
+                    encoding: "pcm_s16le".into(),
+                });
+            }
+            if let Some(tasks) = profile["audio_generation"]["tasks"].as_array() {
+                for task in tasks.iter().filter_map(Value::as_str) {
+                    add(task);
+                }
+            }
         }
         if native("speech_to_text") {
             add("audio_transcription");
@@ -116,9 +156,9 @@ impl ModelOperations {
     }
 
     pub fn for_loaded(info: &ModelInfo) -> Result<Self> {
-        let descriptor: Value = serde_json::from_slice(&std::fs::read(
-            std::path::Path::new(&info.model_path).join("config.json"),
-        )?)?;
+        let descriptor = super::resolver::ModelResolver::normalize_config(serde_json::from_slice(
+            &std::fs::read(std::path::Path::new(&info.model_path).join("config.json"))?,
+        )?);
         let profile = if let Some(formatter) = &info.formatter {
             formatter.operation_profile().clone()
         } else {
@@ -130,11 +170,13 @@ impl ModelOperations {
             serde_yaml::from_str(embedded.capabilities)
                 .map_err(|error| Error::Other(format!("Invalid operation profile: {error}")))?
         };
-        Ok(Self::from_profile(
-            &profile,
-            &descriptor,
-            info.formatter.is_some(),
-        ))
+        let mut operations = Self::from_profile(&profile, &descriptor, info.formatter.is_some());
+        if operations.supports("text_to_speech") && info.supports_audio_streaming() {
+            operations
+                .operations
+                .insert("text_to_speech_streaming".into());
+        }
+        Ok(operations)
     }
 }
 

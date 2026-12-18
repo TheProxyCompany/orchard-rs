@@ -76,7 +76,11 @@ impl ModelResolver {
         }
 
         // 2. Resolve via HuggingFace
-        let resolved = self.resolve_huggingface(identifier).await?;
+        let repo_id = super::catalog::catalog_models()
+            .iter()
+            .find(|entry| entry.id == identifier)
+            .map_or(identifier, |entry| entry.model.as_str());
+        let resolved = self.resolve_huggingface(repo_id).await?;
 
         self.resolved_cache.insert(cache_key, resolved.clone());
         Ok(resolved)
@@ -213,6 +217,22 @@ impl ModelResolver {
     }
 
     fn is_hf_snapshot_complete(model_dir: &Path) -> Result<bool> {
+        let config_file = model_dir.join("config.json");
+        if config_file.is_file() {
+            let Ok(descriptor) = serde_json::from_slice(&std::fs::read(config_file)?) else {
+                return Ok(false);
+            };
+            if Self::normalize_config(descriptor)["model_type"] == "caramel2" {
+                return Ok([
+                    "model.safetensors",
+                    "vocoder.safetensors",
+                    "voices.safetensors",
+                    "tokenizer.json",
+                ]
+                .iter()
+                .all(|name| Self::is_materialized_weight_file(&model_dir.join(name))));
+            }
+        }
         let model_index_path = model_dir.join("model_index.json");
         if model_index_path.is_file() {
             let content = std::fs::read_to_string(&model_index_path)?;
@@ -575,7 +595,10 @@ impl ModelResolver {
         serde_json::from_str(&content).map_err(Error::from)
     }
 
-    fn normalize_config(mut config: serde_json::Value) -> serde_json::Value {
+    pub(super) fn normalize_config(mut config: serde_json::Value) -> serde_json::Value {
+        if config.get("model_type").is_none() && config["model"] == "caramel-2" {
+            config["model_type"] = "caramel2".into();
+        }
         if Self::is_parakeet_tdt_config(&config) {
             config["model_type"] = serde_json::Value::String("parakeet_tdt".to_string());
         }
