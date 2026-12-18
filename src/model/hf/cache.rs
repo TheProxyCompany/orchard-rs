@@ -110,9 +110,6 @@ impl PartWriter {
         drop(self.file);
         tokio::fs::rename(&self.part_path, &self.blob_path).await?;
         drop(self._lock);
-        if let Some(parent) = pointer_path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
         link_blob(&self.blob_path, pointer_path)
     }
 }
@@ -143,12 +140,6 @@ async fn acquire_lock(blob_path: &Path) -> Result<BlobLock, String> {
 }
 
 fn link_blob(source: &Path, destination: &Path) -> std::io::Result<()> {
-    if destination.exists() {
-        return Ok(());
-    }
-    if destination.symlink_metadata().is_ok() {
-        let _ = std::fs::remove_file(destination);
-    }
     let mut source_parts = source.components();
     let mut destination_parts = destination.components();
     let relative = loop {
@@ -167,11 +158,20 @@ fn link_blob(source: &Path, destination: &Path) -> std::io::Result<()> {
             }
         }
     };
-    #[cfg(unix)]
-    std::os::unix::fs::symlink(relative, destination)?;
-    #[cfg(windows)]
-    if std::os::windows::fs::symlink_file(&relative, destination).is_err() {
-        std::fs::copy(source, destination)?;
+    if std::fs::read_link(destination).is_ok_and(|target| target == relative) {
+        return Ok(());
     }
-    Ok(())
+    let parent = destination
+        .parent()
+        .ok_or(std::io::ErrorKind::InvalidInput)?;
+    std::fs::create_dir_all(parent)?;
+    let staging = tempfile::tempdir_in(parent)?;
+    let pointer = staging.path().join("pointer");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(relative, &pointer)?;
+    #[cfg(windows)]
+    if std::os::windows::fs::symlink_file(&relative, &pointer).is_err() {
+        std::fs::copy(source, &pointer)?;
+    }
+    std::fs::rename(pointer, destination)
 }

@@ -1,4 +1,6 @@
-use reqwest::header::{HeaderMap, HeaderName, CONTENT_RANGE, ETAG, LOCATION, RANGE};
+use reqwest::header::{
+    HeaderMap, HeaderName, CONTENT_LENGTH, CONTENT_RANGE, ETAG, LOCATION, RANGE,
+};
 use reqwest::{redirect::Policy, Client, Response, StatusCode, Url};
 
 const X_REPO_COMMIT: HeaderName = HeaderName::from_static("x-repo-commit");
@@ -130,7 +132,7 @@ impl HubHttp {
         } else {
             hub_response
         };
-        let final_response = if final_response.status() == StatusCode::RANGE_NOT_SATISFIABLE
+        let mut final_response = if final_response.status() == StatusCode::RANGE_NOT_SATISFIABLE
             && final_response
                 .headers()
                 .get(CONTENT_RANGE)
@@ -140,26 +142,59 @@ impl HubHttp {
         } else {
             check_status(final_response).await?
         };
-        let etag_raw = if hub_headers.contains_key(&X_LINKED_ETAG) {
+        let etag = if hub_headers.contains_key(&X_LINKED_ETAG) {
             header_value(&hub_headers, &X_LINKED_ETAG)?
         } else if hub_headers.contains_key(&ETAG) {
             header_value(&hub_headers, &ETAG)?
         } else {
             header_value(final_response.headers(), &ETAG)?
-        };
+        }
+        .replace('"', "");
         let commit_hash = if hub_headers.contains_key(&X_REPO_COMMIT) {
             header_value(&hub_headers, &X_REPO_COMMIT)?.to_owned()
         } else {
             header_value(final_response.headers(), &X_REPO_COMMIT)?.to_owned()
         };
-        let size = header_value(final_response.headers(), &CONTENT_RANGE)?
-            .split('/')
-            .next_back()
-            .and_then(|part| part.parse().ok())
-            .ok_or_else(|| RequestError::Protocol("Header content-range is invalid".to_owned()))?;
+        let headers = final_response.headers();
+        let size = match final_response.status() {
+            StatusCode::RANGE_NOT_SATISFIABLE | StatusCode::OK => {
+                let range = headers.get(CONTENT_RANGE);
+                let length = headers.get(CONTENT_LENGTH);
+                if range.is_some_and(|value| value != "bytes */0")
+                    || length.is_some_and(|value| {
+                        let bytes = value.as_bytes();
+                        bytes.is_empty() || !bytes.iter().all(|byte| *byte == b'0')
+                    })
+                    || (range.is_none() && length.is_none())
+                {
+                    return Err(RequestError::Protocol(
+                        "Expected an empty Hub response".into(),
+                    ));
+                }
+                while let Some(chunk) = final_response.chunk().await? {
+                    if !chunk.is_empty() {
+                        return Err(RequestError::Protocol(
+                            "Expected an empty Hub response".into(),
+                        ));
+                    }
+                }
+                0
+            }
+            StatusCode::PARTIAL_CONTENT => header_value(headers, &CONTENT_RANGE)?
+                .strip_prefix("bytes 0-0/")
+                .filter(|total| total.bytes().all(|byte| byte.is_ascii_digit()))
+                .and_then(|total| total.parse().ok())
+                .filter(|total| *total > 0)
+                .ok_or_else(|| RequestError::Protocol("Header content-range is invalid".into()))?,
+            status => {
+                return Err(RequestError::Protocol(format!(
+                    "Unexpected Hub status {status}"
+                )))
+            }
+        };
         Ok(FileMetadata {
             commit_hash,
-            etag: etag_raw.replace('"', ""),
+            etag,
             size,
         })
     }

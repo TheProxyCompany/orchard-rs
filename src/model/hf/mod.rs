@@ -1,17 +1,22 @@
 mod cache;
 mod http;
+mod snapshot;
 
 use std::future::Future;
 use std::path::PathBuf;
 
 use hf_hub::Repo;
 use serde::de::DeserializeOwned;
+use serde::Deserialize;
 
 use self::cache::PartWriter;
 use self::http::{check_status, HubHttp, RequestError};
 use crate::error::{Error, Result};
 
 pub use hf_hub::{api::tokio::Progress, Cache};
+pub(crate) use snapshot::cached_snapshot;
+use snapshot::ListedSnapshot;
+pub use snapshot::{is_model_asset, is_model_cached, model_download_file, HubFile};
 
 const CHUNK_SIZE: usize = 10_000_000;
 
@@ -25,7 +30,7 @@ pub struct ResolvedHubRepo {
     client: HfHubClient,
     spec: Repo,
     token: Option<String>,
-    snapshot: Option<String>,
+    snapshot: Option<ListedSnapshot>,
 }
 
 impl HfHubClient {
@@ -59,7 +64,7 @@ impl HfHubClient {
             self.http.endpoint,
             repo.spec.api_url()
         );
-        let (sha, info) = repo
+        let (snapshot, info) = repo
             .request(|hub, token, _| {
                 let url = url.clone();
                 async move {
@@ -76,12 +81,20 @@ impl HfHubClient {
                         .ok_or_else(|| {
                             RequestError::Protocol("Invalid Hub listing commit".into())
                         })?;
-                    Ok((sha.to_owned(), serde_json::from_value(listing)?))
+                    let snapshot = ListedSnapshot {
+                        sha: sha.to_owned(),
+                        files: Vec::<HubFile>::deserialize(&listing["siblings"])?
+                            .into_iter()
+                            .map(|file| (file.rfilename, file.size))
+                            .collect(),
+                        planned: None,
+                    };
+                    Ok((snapshot, serde_json::from_value(listing)?))
                 }
             })
             .await
             .map_err(|error| Error::DownloadFailed(repo_id.to_owned(), error))?;
-        repo.snapshot = Some(sha);
+        repo.snapshot = Some(snapshot);
         Ok((repo, info))
     }
 
@@ -97,11 +110,14 @@ impl HfHubClient {
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn download_file<P: Progress>(
         &self,
         spec: Repo,
         snapshot: Option<&str>,
+        publish_ref: bool,
         filename: &str,
+        expected_size: Option<u64>,
         token: Option<String>,
         mut progress: P,
     ) -> std::result::Result<PathBuf, RequestError> {
@@ -115,6 +131,11 @@ impl HfHubClient {
         if snapshot.is_some_and(|sha| sha != metadata.commit_hash) {
             return Err(RequestError::Protocol(
                 "Hub file commit differs from listing".into(),
+            ));
+        }
+        if expected_size.is_some_and(|size| metadata.size as u64 != size) {
+            return Err(RequestError::Protocol(
+                "Hub file size differs from listing".into(),
             ));
         }
         let commit_url = self.http.file_url(&spec, &metadata.commit_hash, filename)?;
@@ -151,7 +172,9 @@ impl HfHubClient {
         progress.finish().await;
         let pointer_path = cache.pointer_path(&metadata.commit_hash).join(filename);
         writer.finalize(&pointer_path).await?;
-        cache.create_ref(&metadata.commit_hash)?;
+        if publish_ref {
+            cache.create_ref(&metadata.commit_hash)?;
+        }
         Ok(pointer_path)
     }
 }
@@ -181,18 +204,46 @@ impl ResolvedHubRepo {
         Ok(value)
     }
 
+    pub fn plan_snapshot(&mut self, filenames: &[&str]) -> std::result::Result<(), String> {
+        self.snapshot
+            .as_mut()
+            .ok_or("No Hub listing")?
+            .plan(&self.client.cache, &self.spec, filenames)
+            .map_err(|error| error.to_string())
+    }
+
+    pub fn publish_snapshot(&self) -> std::result::Result<(), String> {
+        self.snapshot
+            .as_ref()
+            .ok_or("No Hub listing")?
+            .publish(&self.client.cache, &self.spec)
+            .map_err(|error| error.to_string())
+    }
+
     pub async fn get(&mut self, filename: &str) -> std::result::Result<PathBuf, String> {
+        self.get_with_progress(filename, ()).await
+    }
+
+    pub async fn get_with_progress<P: Progress + Clone + Send + Sync + 'static>(
+        &mut self,
+        filename: &str,
+        progress: P,
+    ) -> std::result::Result<PathBuf, String> {
         let cache = self.client.cache.repo(self.spec.clone());
-        if let Some(sha) = &self.snapshot {
-            let cached = cache.pointer_path(sha).join(filename);
-            if cached.is_file() {
-                cache.create_ref(sha).map_err(|error| error.to_string())?;
+        if let Some(snapshot) = &self.snapshot {
+            let cached = cache.pointer_path(&snapshot.sha).join(filename);
+            if snapshot::materialized(&cached, snapshot.files.get(filename).copied().flatten()) {
+                if snapshot.planned.is_none() {
+                    cache
+                        .create_ref(&snapshot.sha)
+                        .map_err(|error| error.to_string())?;
+                }
                 return Ok(cached);
             }
         } else if let Some(cached) = cache.get(filename) {
             return Ok(cached);
         }
-        self.download_with_progress(filename, ()).await
+        self.download_with_progress(filename, progress).await
     }
 
     pub async fn download_with_progress<P: Progress + Clone + Send + Sync + 'static>(
@@ -200,13 +251,29 @@ impl ResolvedHubRepo {
         filename: &str,
         progress: P,
     ) -> std::result::Result<PathBuf, String> {
-        let snapshot = self.snapshot.clone();
+        let (snapshot, publish_ref, expected_size) = if let Some(snapshot) = &self.snapshot {
+            (
+                Some(snapshot.sha.clone()),
+                snapshot.planned.is_none(),
+                snapshot.files.get(filename).copied().flatten(),
+            )
+        } else {
+            (None, true, None)
+        };
         self.request(|hub, token, spec| {
             let progress = progress.clone();
             let snapshot = snapshot.as_deref();
             async move {
-                hub.download_file(spec, snapshot, filename, token, progress)
-                    .await
+                hub.download_file(
+                    spec,
+                    snapshot,
+                    publish_ref,
+                    filename,
+                    expected_size,
+                    token,
+                    progress,
+                )
+                .await
             }
         })
         .await
