@@ -99,6 +99,10 @@ fn valid_filename(name: &str) -> bool {
             .all(|part| matches!(part, Component::Normal(_)))
 }
 
+pub(super) fn valid_commit(sha: &str) -> bool {
+    sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 fn files_materialized(root: &Path, files: &BTreeMap<String, Option<u64>>) -> bool {
     files
         .iter()
@@ -117,12 +121,18 @@ pub fn is_model_cached(cache: &Cache, repo_id: &str) -> bool {
 
 pub(crate) fn cached_snapshot(cache: &Cache, repo_id: &str) -> Result<Option<PathBuf>> {
     let spec = Repo::model(repo_id.to_owned());
-    let Some(root) = cache.repo(spec.clone()).get("") else {
+    let refs = cache.path().join(spec.folder_name()).join("refs");
+    let Ok(revision) = fs::read_to_string(refs.join(spec.revision())) else {
         return Ok(None);
     };
-    let Some(sha) = root.file_name() else {
+    let sha = revision.trim();
+    if !valid_commit(sha) {
         return Ok(None);
-    };
+    }
+    let root = cache.repo(spec.clone()).pointer_path(sha);
+    if !root.is_dir() {
+        return Ok(None);
+    }
     let manifest = manifest_dir(cache, &spec).join(sha);
     let complete = match fs::read(&manifest) {
         Ok(bytes) => {

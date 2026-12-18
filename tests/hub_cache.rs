@@ -10,6 +10,37 @@ use orchard::model::ModelResolver;
 
 static ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
+#[tokio::test]
+async fn cached_model_registration_uses_the_exact_snapshot_path() {
+    let _guard = ENV_LOCK.lock().await;
+    let directory = tempfile::tempdir().unwrap();
+    std::env::set_var("HF_HOME", directory.path());
+    std::env::set_var("HF_ENDPOINT", "http://127.0.0.1:0");
+    let name = "example/registration";
+    let sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let cache = Cache::from_env();
+    let repo = cache.model(name.into());
+    let root = repo.pointer_path(sha);
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("config.json"), b"{}").unwrap();
+    fs::write(root.join("model.safetensors"), b"weights").unwrap();
+    repo.create_ref(sha).unwrap();
+
+    let resolved = ModelResolver::new().unwrap().resolve(name).await.unwrap();
+    assert_eq!(resolved.source, "hf_cache");
+    assert_eq!(resolved.model_path.as_os_str(), root.as_os_str());
+
+    let reference = cache
+        .path()
+        .join(Repo::model(name.into()).folder_name())
+        .join("refs/main");
+    fs::write(&reference, format!("{sha}\n")).unwrap();
+    let resolved = ModelResolver::new().unwrap().resolve(name).await.unwrap();
+    assert_eq!(resolved.model_path.as_os_str(), root.as_os_str());
+    fs::write(reference, format!("{sha}/")).unwrap();
+    assert!(!is_model_cached(&cache, name));
+}
+
 #[test]
 fn external_snapshots_require_materialized_weights_and_every_indexed_shard() {
     let directory = tempfile::tempdir().unwrap();
@@ -346,8 +377,9 @@ async fn failed_same_revision_refresh_preserves_published_model_offline() {
                 .resolve(name)
                 .await
                 .unwrap()
-                .model_path,
-            root
+                .model_path
+                .as_os_str(),
+            root.as_os_str()
         );
         assert_eq!(fs::read(&manifest).unwrap(), published);
         assert_eq!(fs::read_to_string(&active_ref).unwrap(), sha);

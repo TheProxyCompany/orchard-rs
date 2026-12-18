@@ -75,9 +75,7 @@ impl HfHubClient {
                     let listing: serde_json::Value = check_status(response).await?.json().await?;
                     let sha = listing["sha"]
                         .as_str()
-                        .filter(|sha| {
-                            sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
-                        })
+                        .filter(|sha| snapshot::valid_commit(sha))
                         .ok_or_else(|| {
                             RequestError::Protocol("Invalid Hub listing commit".into())
                         })?;
