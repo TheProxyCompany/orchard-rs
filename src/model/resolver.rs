@@ -472,6 +472,7 @@ impl ModelResolver {
         const REVISION: &str = "35192e10a54e36eabe0a7cc57a2c1aab371cafc5";
         let repo = Repo::with_revision(REPO.to_string(), RepoType::Model, REVISION.to_string());
         let cached = self.hf_cache.repo(repo.clone());
+        let mut hub_repo = self.hf_client.repo(repo);
         // Publish tokenizer.json last, so its existence means companion files
         // were fully installed. Each link is atomic and never replaces a file.
         for filename in [
@@ -483,9 +484,9 @@ impl ModelResolver {
             let source = if direct.is_file() {
                 direct
             } else {
-                self.hf_client
-                    .get_file(repo.clone(), REPO, filename)
-                    .await?
+                hub_repo.get(filename).await.map_err(|error| {
+                    Error::DownloadFailed(REPO.to_string(), format!("{filename}: {error}"))
+                })?
             };
             let target = model_dir.join(filename);
             #[cfg(unix)]

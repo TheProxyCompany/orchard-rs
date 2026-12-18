@@ -1,0 +1,188 @@
+use reqwest::header::{HeaderMap, HeaderName, CONTENT_RANGE, ETAG, LOCATION, RANGE};
+use reqwest::{redirect::Policy, Client, Response, StatusCode, Url};
+
+const X_REPO_COMMIT: HeaderName = HeaderName::from_static("x-repo-commit");
+const X_LINKED_ETAG: HeaderName = HeaderName::from_static("x-linked-etag");
+
+#[derive(Debug, thiserror::Error)]
+pub(super) enum RequestError {
+    #[error("{detail}")]
+    Http { status: StatusCode, detail: String },
+    #[error("HTTP error: {0}")]
+    Transport(#[from] reqwest::Error),
+    #[error("I/O error {0}")]
+    Io(#[from] std::io::Error),
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("{0}")]
+    Protocol(String),
+}
+
+impl RequestError {
+    pub(super) fn is_unauthorized(&self) -> bool {
+        matches!(self, Self::Http { status, .. } if *status == StatusCode::UNAUTHORIZED)
+    }
+}
+
+pub(super) struct FileMetadata {
+    pub(super) commit_hash: String,
+    pub(super) etag: String,
+    pub(super) size: usize,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct HubHttp {
+    pub(super) endpoint: String,
+    origin: Url,
+    client: Client,
+}
+
+impl HubHttp {
+    pub(super) fn from_env() -> Result<Self, String> {
+        let raw_endpoint = std::env::var("HF_ENDPOINT").ok().unwrap_or_default();
+        let trimmed = raw_endpoint.trim().trim_end_matches('/');
+        let endpoint = if trimmed.is_empty() {
+            "https://huggingface.co".to_owned()
+        } else {
+            trimmed.to_owned()
+        };
+        let origin = Url::parse(&endpoint)
+            .map_err(|error| format!("invalid HF_ENDPOINT '{endpoint}': {error}"))?;
+        let client = Client::builder()
+            .user_agent(concat!("orchard-rs/", env!("CARGO_PKG_VERSION")))
+            .redirect(Policy::none())
+            .build()
+            .map_err(|error| error.to_string())?;
+        Ok(Self {
+            endpoint,
+            origin,
+            client,
+        })
+    }
+
+    pub(super) async fn send_get(
+        &self,
+        url: &str,
+        token: Option<&str>,
+        range: Option<&str>,
+        stop_cross_origin: bool,
+    ) -> Result<Response, RequestError> {
+        let mut current =
+            Url::parse(url).map_err(|error| RequestError::Protocol(error.to_string()))?;
+        let mut active_token = token.filter(|_| same_origin(&self.origin, &current));
+        for _ in 0..10 {
+            let mut request = self.client.get(current.clone());
+            if let Some(secret) = active_token {
+                request = request.bearer_auth(secret);
+            }
+            if let Some(byte_range) = range {
+                request = request.header(RANGE, byte_range);
+            }
+            let response = check_status(request.send().await?).await?;
+            if !response.status().is_redirection() {
+                return Ok(response);
+            }
+            let next = current
+                .join(header_value(response.headers(), &LOCATION)?)
+                .map_err(|error| RequestError::Protocol(error.to_string()))?;
+            if !same_origin(&self.origin, &next) {
+                if stop_cross_origin {
+                    return Ok(response);
+                }
+                active_token = None;
+            }
+            current = next;
+        }
+        Err(RequestError::Protocol("Too many redirects".to_owned()))
+    }
+
+    pub(super) async fn fetch_metadata(
+        &self,
+        url: &str,
+        token: Option<&str>,
+    ) -> Result<FileMetadata, RequestError> {
+        let hub_response = self.send_get(url, token, Some("bytes=0-0"), true).await?;
+        let hub_headers = hub_response.headers().clone();
+        let final_response = if hub_response.status().is_redirection() {
+            let next = hub_response
+                .url()
+                .join(header_value(&hub_headers, &LOCATION)?)
+                .map_err(|error| RequestError::Protocol(error.to_string()))?;
+            self.send_get(next.as_str(), None, Some("bytes=0-0"), false)
+                .await?
+        } else {
+            hub_response
+        };
+        let etag_raw = if hub_headers.contains_key(&X_LINKED_ETAG) {
+            header_value(&hub_headers, &X_LINKED_ETAG)?
+        } else if hub_headers.contains_key(&ETAG) {
+            header_value(&hub_headers, &ETAG)?
+        } else {
+            header_value(final_response.headers(), &ETAG)?
+        };
+        let commit_hash = if hub_headers.contains_key(&X_REPO_COMMIT) {
+            header_value(&hub_headers, &X_REPO_COMMIT)?.to_owned()
+        } else {
+            header_value(final_response.headers(), &X_REPO_COMMIT)?.to_owned()
+        };
+        let size = header_value(final_response.headers(), &CONTENT_RANGE)?
+            .split('/')
+            .next_back()
+            .and_then(|part| part.parse().ok())
+            .ok_or_else(|| RequestError::Protocol("Header content-range is invalid".to_owned()))?;
+        Ok(FileMetadata {
+            commit_hash,
+            etag: etag_raw.replace('"', ""),
+            size,
+        })
+    }
+}
+
+fn same_origin(left: &Url, right: &Url) -> bool {
+    left.scheme() == right.scheme()
+        && left.host_str() == right.host_str()
+        && left.port_or_known_default() == right.port_or_known_default()
+}
+
+fn header_value<'a>(headers: &'a HeaderMap, name: &HeaderName) -> Result<&'a str, RequestError> {
+    headers
+        .get(name)
+        .ok_or_else(|| RequestError::Protocol(format!("Header {name} is missing")))?
+        .to_str()
+        .map_err(|_| RequestError::Protocol(format!("Header {name} is invalid")))
+}
+
+async fn check_status(response: Response) -> Result<Response, RequestError> {
+    let status = response.status();
+    if status.is_success() || status.is_redirection() {
+        return Ok(response);
+    }
+    let body = response.text().await.unwrap_or_default();
+    let label = match status.canonical_reason() {
+        Some(reason) => format!("HTTP {} {reason}", status.as_u16()),
+        None => format!("HTTP {}", status.as_u16()),
+    };
+    let message = serde_json::from_str::<serde_json::Value>(&body)
+        .ok()
+        .and_then(|json| {
+            json.get("error")?
+                .as_str()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| {
+            body.split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .chars()
+                .take(160)
+                .collect()
+        });
+    let detail = if message.is_empty() {
+        label
+    } else {
+        format!("{label}: {message}")
+    };
+    Err(RequestError::Http { status, detail })
+}
