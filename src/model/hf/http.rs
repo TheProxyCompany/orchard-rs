@@ -6,7 +6,7 @@ use std::time::Duration;
 use tokio::time::timeout;
 
 const DIAGNOSTIC_LIMIT: usize = 4096;
-pub(super) const BODY_DEADLINE: Duration = Duration::from_secs(5);
+const BODY_DEADLINE: Duration = Duration::from_secs(5);
 
 const X_REPO_COMMIT: HeaderName = HeaderName::from_static("x-repo-commit");
 const X_LINKED_ETAG: HeaderName = HeaderName::from_static("x-linked-etag");

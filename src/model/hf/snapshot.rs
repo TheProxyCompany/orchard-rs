@@ -105,6 +105,13 @@ pub(super) fn publish_ref(cache: &Cache, spec: &Repo, sha: &str) -> std::io::Res
     if !valid_filename(spec.revision()) || !valid_commit(sha) {
         return Err(ErrorKind::InvalidInput.into());
     }
+    if valid_commit(spec.revision()) {
+        return if spec.revision() == sha {
+            Ok(())
+        } else {
+            Err(ErrorKind::InvalidInput.into())
+        };
+    }
     let path = cache
         .path()
         .join(spec.folder_name())

@@ -16,9 +16,20 @@ impl Drop for BlobLock {
     }
 }
 
+struct StreamPartGuard(Option<PathBuf>);
+
+impl Drop for StreamPartGuard {
+    fn drop(&mut self) {
+        if let Some(path) = self.0.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
 pub(super) struct PartWriter {
-    _lock: BlobLock,
     file: File,
+    cleanup: StreamPartGuard,
+    _lock: BlobLock,
     part_path: PathBuf,
     blob_path: PathBuf,
     size: Option<usize>,
@@ -37,8 +48,9 @@ impl PartWriter {
                 .await
                 .map_err(|error| format!("I/O error {error}"))?;
             return Ok(Self {
-                _lock: lock,
                 file,
+                cleanup: StreamPartGuard(Some(part_path.clone())),
+                _lock: lock,
                 part_path,
                 blob_path,
                 size: None,
@@ -91,8 +103,9 @@ impl PartWriter {
             }
         };
         Ok(Self {
-            _lock: lock,
             file,
+            cleanup: StreamPartGuard(None),
+            _lock: lock,
             part_path,
             blob_path,
             size: Some(size),
@@ -115,7 +128,7 @@ impl PartWriter {
 
     pub(super) async fn commit(&mut self, offset: usize) -> std::io::Result<()> {
         let Some(size) = self.size else {
-            return self.file.sync_all().await;
+            return self.file.flush().await;
         };
         self.committed = offset;
         self.file.seek(SeekFrom::Start(size as u64)).await?;
@@ -130,6 +143,7 @@ impl PartWriter {
         self.file.flush().await?;
         drop(self.file);
         tokio::fs::rename(&self.part_path, &self.blob_path).await?;
+        self.cleanup.0 = None;
         drop(self._lock);
         link_blob(&self.blob_path, pointer_path)
     }

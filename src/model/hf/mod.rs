@@ -189,10 +189,7 @@ impl HfHubClient {
                     }
                 };
             writer.seek_to(start).await?;
-            while let Some(chunk) = tokio::time::timeout(http::BODY_DEADLINE, response.chunk())
-                .await
-                .map_err(|_| RequestError::Protocol("Hub response timed out".into()))??
-            {
+            while let Some(chunk) = response.chunk().await? {
                 if end.is_some_and(|limit| chunk.len() > limit - offset) {
                     return Err(RequestError::Protocol(format!(
                         "Excess chunk data at byte {start}"
