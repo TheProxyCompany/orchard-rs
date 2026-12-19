@@ -21,18 +21,34 @@ pub(super) struct PartWriter {
     file: File,
     part_path: PathBuf,
     blob_path: PathBuf,
-    size: usize,
+    size: Option<usize>,
     committed: usize,
 }
 
 impl PartWriter {
-    pub(super) async fn open(blob_path: PathBuf, size: usize) -> Result<Self, String> {
+    pub(super) async fn open(blob_path: PathBuf, size: Option<usize>) -> Result<Self, String> {
         if let Some(parent) = blob_path.parent() {
             std::fs::create_dir_all(parent).map_err(|error| format!("I/O error {error}"))?;
         }
         let lock = acquire_lock(&blob_path).await?;
+        let Some(size) = size else {
+            let part_path = PathBuf::from(format!("{}.stream.part", blob_path.display()));
+            let file = File::create(&part_path)
+                .await
+                .map_err(|error| format!("I/O error {error}"))?;
+            return Ok(Self {
+                _lock: lock,
+                file,
+                part_path,
+                blob_path,
+                size: None,
+                committed: 0,
+            });
+        };
         let part_path = PathBuf::from(format!("{}.sync.part", blob_path.display()));
-        let expected_len = (size + RESUME_TRAILER) as u64;
+        let expected_len = size
+            .checked_add(RESUME_TRAILER)
+            .ok_or("Invalid Hub file size")? as u64;
         let (file, committed) = match OpenOptions::new()
             .read(true)
             .write(true)
@@ -79,7 +95,7 @@ impl PartWriter {
             file,
             part_path,
             blob_path,
-            size,
+            size: Some(size),
             committed,
         })
     }
@@ -98,14 +114,19 @@ impl PartWriter {
     }
 
     pub(super) async fn commit(&mut self, offset: usize) -> std::io::Result<()> {
+        let Some(size) = self.size else {
+            return self.file.sync_all().await;
+        };
         self.committed = offset;
-        self.file.seek(SeekFrom::Start(self.size as u64)).await?;
+        self.file.seek(SeekFrom::Start(size as u64)).await?;
         self.file.write_all(&(offset as u64).to_le_bytes()).await?;
         self.file.flush().await
     }
 
     pub(super) async fn finalize(mut self, pointer_path: &Path) -> std::io::Result<()> {
-        self.file.set_len(self.size as u64).await?;
+        if let Some(size) = self.size {
+            self.file.set_len(size as u64).await?;
+        }
         self.file.flush().await?;
         drop(self.file);
         tokio::fs::rename(&self.part_path, &self.blob_path).await?;

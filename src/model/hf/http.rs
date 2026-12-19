@@ -1,12 +1,12 @@
 use reqwest::header::{
-    HeaderMap, HeaderName, CONTENT_LENGTH, CONTENT_RANGE, ETAG, LOCATION, RANGE,
+    HeaderMap, HeaderName, CONTENT_LENGTH, CONTENT_RANGE, ETAG, LOCATION, RANGE, TRANSFER_ENCODING,
 };
 use reqwest::{redirect::Policy, Client, Response, StatusCode, Url};
 use std::time::Duration;
 use tokio::time::timeout;
 
 const DIAGNOSTIC_LIMIT: usize = 4096;
-const BODY_DEADLINE: Duration = Duration::from_secs(5);
+pub(super) const BODY_DEADLINE: Duration = Duration::from_secs(5);
 
 const X_REPO_COMMIT: HeaderName = HeaderName::from_static("x-repo-commit");
 const X_LINKED_ETAG: HeaderName = HeaderName::from_static("x-linked-etag");
@@ -34,7 +34,7 @@ impl RequestError {
 pub(super) struct FileMetadata {
     pub(super) commit_hash: String,
     pub(super) etag: String,
-    pub(super) size: usize,
+    pub(super) size: Option<usize>,
     pub(super) full_response: Option<Response>,
 }
 
@@ -172,11 +172,8 @@ impl HubHttp {
         let etag = etag.to_owned();
         let headers = final_response.headers();
         if final_response.status() == StatusCode::OK && !headers.contains_key(CONTENT_RANGE) {
-            if let Some(size) = final_response
-                .content_length()
-                .and_then(|length| usize::try_from(length).ok())
-                .filter(|size| *size > 0)
-            {
+            let size = full_size(&final_response)?;
+            if size != Some(0) {
                 return Ok(FileMetadata {
                     commit_hash,
                     etag,
@@ -229,9 +226,41 @@ impl HubHttp {
         Ok(FileMetadata {
             commit_hash,
             etag,
-            size,
+            size: Some(size),
             full_response: None,
         })
+    }
+}
+
+pub(super) fn full_size(response: &Response) -> Result<Option<usize>, RequestError> {
+    let headers = response.headers();
+    if headers.contains_key(CONTENT_LENGTH) {
+        if headers.contains_key(TRANSFER_ENCODING) {
+            return Err(RequestError::Protocol(
+                "Conflicting Hub response framing".into(),
+            ));
+        }
+        return header_value(headers, &CONTENT_LENGTH)?
+            .parse()
+            .map(Some)
+            .map_err(|_| RequestError::Protocol("Invalid Hub content length".into()));
+    }
+    // A close-delimited response cannot distinguish completion from a dropped connection.
+    if response.version() >= reqwest::Version::HTTP_2
+        || (response.version() == reqwest::Version::HTTP_11
+            && headers
+                .get_all(TRANSFER_ENCODING)
+                .iter()
+                .next_back()
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.rsplit(',').next())
+                .is_some_and(|coding| coding.trim().eq_ignore_ascii_case("chunked")))
+    {
+        Ok(None)
+    } else {
+        Err(RequestError::Protocol(
+            "Missing Hub response framing".into(),
+        ))
     }
 }
 

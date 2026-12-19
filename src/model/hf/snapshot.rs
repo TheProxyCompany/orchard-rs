@@ -163,16 +163,25 @@ pub(crate) fn cached_snapshot(cache: &Cache, repo_id: &str) -> Result<Option<Pat
     published_snapshot(cache, &Repo::model(repo_id.to_owned()))
 }
 
-fn published_snapshot(cache: &Cache, spec: &Repo) -> Result<Option<PathBuf>> {
+pub(super) fn read_ref(cache: &Cache, spec: &Repo) -> Option<String> {
+    let revision = spec.revision();
+    if valid_commit(revision) {
+        return Some(revision.to_owned());
+    }
+    if !valid_filename(revision) {
+        return None;
+    }
     let refs = cache.path().join(spec.folder_name()).join("refs");
-    let Ok(revision) = fs::read_to_string(refs.join(spec.revision())) else {
+    let value = fs::read_to_string(refs.join(revision)).ok()?;
+    let sha = value.trim();
+    valid_commit(sha).then(|| sha.to_owned())
+}
+
+fn published_snapshot(cache: &Cache, spec: &Repo) -> Result<Option<PathBuf>> {
+    let Some(sha) = read_ref(cache, spec) else {
         return Ok(None);
     };
-    let sha = revision.trim();
-    if !valid_commit(sha) {
-        return Ok(None);
-    }
-    let root = cache.repo(spec.clone()).pointer_path(sha);
+    let root = cache.repo(spec.clone()).pointer_path(&sha);
     if !root.is_dir() {
         return Ok(None);
     }

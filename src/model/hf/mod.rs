@@ -129,62 +129,71 @@ impl HfHubClient {
             .http
             .fetch_metadata(metadata_url.as_str(), token.as_deref())
             .await?;
-        if snapshot.is_some_and(|sha| sha != metadata.commit_hash) {
+        let revision = snapshot.unwrap_or(spec.revision());
+        if snapshot::valid_commit(revision) && revision != metadata.commit_hash {
             return Err(RequestError::Protocol(
-                "Hub file commit differs from listing".into(),
+                "Hub file commit differs from pinned revision".into(),
             ));
         }
-        if expected_size.is_some_and(|size| metadata.size as u64 != size) {
+        let listed = expected_size
+            .map(usize::try_from)
+            .transpose()
+            .map_err(|_| RequestError::Protocol("Invalid Hub listing size".into()))?;
+        if metadata
+            .size
+            .zip(listed)
+            .is_some_and(|(actual, expected)| actual != expected)
+        {
             return Err(RequestError::Protocol(
                 "Hub file size differs from listing".into(),
             ));
         }
+        let size = metadata.size.or(listed);
         let commit_url = self.http.file_url(&spec, &metadata.commit_hash, filename)?;
         let cache = self.cache.repo(spec.clone());
-        let mut writer = PartWriter::open(cache.blob_path(&metadata.etag), metadata.size)
+        let mut writer = PartWriter::open(cache.blob_path(&metadata.etag), size)
             .await
             .map_err(RequestError::Protocol)?;
         let mut start = writer.committed();
-        progress.init(metadata.size, filename).await;
+        progress.init(size.unwrap_or_default(), filename).await;
         progress.update(start).await;
-        while start < metadata.size {
-            let length = (metadata.size - start).min(CHUNK_SIZE);
-            let stop = start + length - 1;
-            let range = format!("bytes={start}-{stop}");
-            let mut response = match metadata.full_response.take() {
-                Some(response) => response,
-                None => {
-                    check_status(
+        while metadata.full_response.is_some() || size.is_some_and(|total| start < total) {
+            let (mut response, mut offset, end) =
+                if let Some(response) = metadata.full_response.take() {
+                    (response, 0, size)
+                } else {
+                    let total = size.expect("Range requests require a known size");
+                    let stop = start + (total - start).min(CHUNK_SIZE) - 1;
+                    let range = format!("bytes={start}-{stop}");
+                    let response = check_status(
                         self.http
                             .send_get(commit_url.as_str(), token.as_deref(), Some(&range), false)
                             .await?,
                     )
-                    .await?
-                }
-            };
-            let expected = format!("bytes {start}-{stop}/{}", metadata.size);
-            let (mut offset, end) = if response.status() == reqwest::StatusCode::OK
-                && !response
-                    .headers()
-                    .contains_key(reqwest::header::CONTENT_RANGE)
-                && response.content_length() == Some(metadata.size as u64)
-            {
-                (0, metadata.size)
-            } else if response.status() == reqwest::StatusCode::PARTIAL_CONTENT
-                && response
-                    .headers()
-                    .get(reqwest::header::CONTENT_RANGE)
-                    .is_some_and(|value| value == expected.as_str())
-            {
-                (start, stop + 1)
-            } else {
-                return Err(RequestError::Protocol(format!(
-                    "Expected Hub range {expected}"
-                )));
-            };
+                    .await?;
+                    let expected = format!("bytes {start}-{stop}/{total}");
+                    let content_range = response.headers().get(reqwest::header::CONTENT_RANGE);
+                    if response.status() == reqwest::StatusCode::OK
+                        && content_range.is_none()
+                        && http::full_size(&response)?.is_none_or(|length| length == total)
+                    {
+                        (response, 0, size)
+                    } else if response.status() == reqwest::StatusCode::PARTIAL_CONTENT
+                        && content_range.is_some_and(|value| value == expected.as_str())
+                    {
+                        (response, start, Some(stop + 1))
+                    } else {
+                        return Err(RequestError::Protocol(format!(
+                            "Expected Hub range {expected}"
+                        )));
+                    }
+                };
             writer.seek_to(start).await?;
-            while let Some(chunk) = response.chunk().await? {
-                if chunk.len() > end - offset {
+            while let Some(chunk) = tokio::time::timeout(http::BODY_DEADLINE, response.chunk())
+                .await
+                .map_err(|_| RequestError::Protocol("Hub response timed out".into()))??
+            {
+                if end.is_some_and(|limit| chunk.len() > limit - offset) {
                     return Err(RequestError::Protocol(format!(
                         "Excess chunk data at byte {start}"
                     )));
@@ -196,12 +205,12 @@ impl HfHubClient {
                     progress.update(remaining.len()).await;
                 }
             }
-            if offset != end {
+            if end.is_some_and(|limit| offset != limit) {
                 return Err(RequestError::Protocol(format!(
                     "Incomplete chunk at byte {start}"
                 )));
             }
-            start = end;
+            start = offset;
             writer.commit(start).await?;
         }
         progress.finish().await;
@@ -277,8 +286,11 @@ impl ResolvedHubRepo {
                 }
                 return Ok(cached);
             }
-        } else if let Some(cached) = cache.get(filename) {
-            return Ok(cached);
+        } else if let Some(sha) = snapshot::read_ref(&self.client.cache, &self.spec) {
+            let cached = cache.pointer_path(&sha).join(filename);
+            if snapshot::materialized(&cached, None) {
+                return Ok(cached);
+            }
         }
         self.download_with_progress(filename, progress).await
     }
