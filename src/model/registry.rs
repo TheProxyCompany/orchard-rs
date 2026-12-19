@@ -60,6 +60,12 @@ pub struct ModelInfo {
 }
 
 impl ModelInfo {
+    pub(crate) fn supports_audio_streaming(&self) -> bool {
+        self.capabilities.as_ref().is_some_and(|caps| {
+            caps.get("text_to_speech_streaming")
+                .is_some_and(|value| value.as_slice() == [1])
+        })
+    }
     /// Whether the engine that loaded this model accepts `tokens` layout segments.
     pub fn takes_token_segments(&self) -> bool {
         self.capabilities

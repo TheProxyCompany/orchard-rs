@@ -2,6 +2,7 @@
 //!
 //! Provides the main user-facing interface for LLM inference.
 
+mod audio;
 mod moondream;
 mod privacy_filter;
 mod replay;
@@ -876,58 +877,6 @@ impl Client {
         )?;
 
         collect_embeddings(rx, prompt_payloads.len()).await
-    }
-
-    /// Generate audio artifacts with a native PIE audio-generation model.
-    pub async fn agenerate_audio(
-        &self,
-        model_id: &str,
-        text: &str,
-        options: Option<Value>,
-    ) -> Result<Vec<ModalArtifact>> {
-        let (_work, info) = self.prepare_request(model_id).await?;
-        let request_id = self.ipc.next_request_id();
-        let mut options = options;
-        let max_output_tokens = match options.as_mut() {
-            Some(Value::Object(object)) => match object.remove("max_output_tokens") {
-                Some(value) => value.as_i64().filter(|value| *value >= 0).ok_or_else(|| {
-                    Error::Other("max_output_tokens must be a non-negative integer".to_string())
-                })? as i32,
-                None => 8192,
-            },
-            Some(_) => {
-                return Err(Error::Other(
-                    "Modal options must be a JSON object".to_string(),
-                ))
-            }
-            None => 8192,
-        };
-        let modal_options = modal_options_object(
-            [
-                ("sample_rate", Value::from(24000)),
-                ("language", Value::from("auto")),
-            ],
-            options,
-        )?;
-        let sampling_params = modal_sampling_params(&modal_options)?;
-        let modal_options = modal_options_json(&modal_options)?;
-        let prompt_payload = build_modal_artifact_prompt_payload(
-            text,
-            Vec::new(),
-            Vec::new(),
-            max_output_tokens,
-            "text_to_speech",
-            modal_options,
-            sampling_params,
-        );
-        let (_batch_size, rx) = self.ipc.send_batch_request_with_type(
-            request_id,
-            info.model_id.as_str(),
-            &info.model_path,
-            RequestType::Audio,
-            &[prompt_payload],
-        )?;
-        collect_modal_artifacts(rx).await
     }
 
     /// Generate image artifacts with a native PIE image-generation model.
