@@ -154,10 +154,10 @@ fn tojson_filter(
     indent: Option<Value>,
     kwargs: Kwargs,
 ) -> std::result::Result<Value, minijinja::Error> {
-    if indent.is_some() || kwargs.has("separators") || kwargs.has("sort_keys") {
+    if indent.is_some() || kwargs.has("sort_keys") {
         return Err(minijinja::Error::new(
             minijinja::ErrorKind::InvalidOperation,
-            "Orchard template tojson currently supports only json.dumps defaults plus ensure_ascii=False",
+            "Orchard template tojson does not support indent or sort_keys",
         ));
     }
     if kwargs.has("ensure_ascii") {
@@ -170,8 +170,19 @@ fn tojson_filter(
         }
     }
 
+    let separators: Option<Vec<String>> = kwargs.get("separators")?;
+    let [item, key] = match separators {
+        None => [", ".into(), ": ".into()],
+        Some(pair) => pair.try_into().map_err(|_| {
+            minijinja::Error::new(
+                minijinja::ErrorKind::InvalidOperation,
+                "tojson requires two separators",
+            )
+        })?,
+    };
     let mut bytes = Vec::new();
-    let mut serializer = serde_json::Serializer::with_formatter(&mut bytes, TemplateJsonFormatter);
+    let mut serializer =
+        serde_json::Serializer::with_formatter(&mut bytes, TemplateJsonFormatter { item, key });
     serde::Serialize::serialize(value, &mut serializer).map_err(|err| {
         minijinja::Error::new(
             minijinja::ErrorKind::InvalidOperation,
@@ -187,7 +198,16 @@ fn tojson_filter(
     Ok(Value::from_safe_string(text))
 }
 
-struct TemplateJsonFormatter;
+struct TemplateJsonFormatter {
+    item: String,
+    key: String,
+}
+
+enum PromptEnding {
+    Closed,
+    Generate,
+    Continue,
+}
 
 impl serde_json::ser::Formatter for TemplateJsonFormatter {
     fn begin_array_value<W>(&mut self, writer: &mut W, first: bool) -> std::io::Result<()>
@@ -197,7 +217,7 @@ impl serde_json::ser::Formatter for TemplateJsonFormatter {
         if first {
             Ok(())
         } else {
-            writer.write_all(b", ")
+            writer.write_all(self.item.as_bytes())
         }
     }
 
@@ -208,7 +228,7 @@ impl serde_json::ser::Formatter for TemplateJsonFormatter {
         if first {
             Ok(())
         } else {
-            writer.write_all(b", ")
+            writer.write_all(self.item.as_bytes())
         }
     }
 
@@ -216,7 +236,7 @@ impl serde_json::ser::Formatter for TemplateJsonFormatter {
     where
         W: ?Sized + std::io::Write,
     {
-        writer.write_all(b": ")
+        writer.write_all(self.key.as_bytes())
     }
 }
 
@@ -460,10 +480,30 @@ impl ChatFormatter {
     ) -> Result<String> {
         self.render_template(
             conversation,
-            add_generation_prompt,
+            if add_generation_prompt {
+                PromptEnding::Generate
+            } else {
+                PromptEnding::Closed
+            },
             reasoning,
             task,
             reasoning_effort,
+            tools,
+        )
+    }
+
+    pub fn continue_final_message(
+        &self,
+        conversation: &[HashMap<String, serde_json::Value>],
+        reasoning: bool,
+        tools: Option<&[serde_json::Value]>,
+    ) -> Result<String> {
+        self.render_template(
+            conversation,
+            PromptEnding::Continue,
+            reasoning,
+            None,
+            None,
             tools,
         )
     }
@@ -510,7 +550,7 @@ impl ChatFormatter {
     fn render_template(
         &self,
         conversation: &[HashMap<String, serde_json::Value>],
-        add_generation_prompt: bool,
+        ending: PromptEnding,
         reasoning: bool,
         task: Option<&str>,
         reasoning_effort: Option<&str>,
@@ -578,7 +618,8 @@ impl ChatFormatter {
         let ctx = context! {
             messages => interactions.clone(),
             interactions => interactions,
-            add_generation_prompt => add_generation_prompt,
+            add_generation_prompt => matches!(ending, PromptEnding::Generate),
+            continue_final_message => matches!(ending, PromptEnding::Continue),
             begin_of_text => self.control_tokens.begin_of_text,
             end_of_sequence => self.control_tokens.end_of_sequence,
             end_of_message => self.control_tokens.end_of_message,
