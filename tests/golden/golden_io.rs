@@ -166,77 +166,30 @@ pub(crate) fn assert_or_record(
         .get(turn)
         .unwrap_or_else(|| panic!("missing golden turn {template_type}/{scenario}/{turn}"));
 
-    let variants = extract_variants(recorded, &format!("{template_type}/{scenario}/{turn}"))
-        .unwrap_or_else(|error| panic!("{error}"));
-    if variants.iter().any(|variant| variant.as_slice() == live) {
-        return;
-    }
-
-    if std::env::var_os("GOLDEN_ADD_VARIANT").is_some() {
-        static WRITE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _guard = WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let latest_text = fs::read_to_string(&path)
-            .unwrap_or_else(|err| panic!("missing golden {}: {}", path.display(), err));
-        let mut updated: Value = serde_json::from_str(&latest_text)
-            .unwrap_or_else(|err| panic!("invalid golden {}: {}", path.display(), err));
-        let latest_variants = updated
-            .get(turn)
-            .map(|v| extract_variants(v, &format!("{template_type}/{scenario}/{turn}")))
-            .transpose()
-            .unwrap_or_else(|error| panic!("{error}"))
-            .unwrap_or_default();
-        if latest_variants
-            .iter()
-            .any(|variant| variant.as_slice() == live)
-        {
-            return;
+    let primary = match recorded.as_array() {
+        Some(variants) if variants.first().is_some_and(Value::is_array) => {
+            if !variants.iter().all(Value::is_array) {
+                panic!("invalid golden variants {template_type}/{scenario}/{turn}");
+            }
+            if variants.iter().skip(1).any(|v| v.as_array() == Some(&live)) {
+                return;
+            }
+            &variants[0]
         }
-        let mut updated_variants: Vec<Value> =
-            latest_variants.into_iter().map(Value::Array).collect();
-        updated_variants.push(Value::Array(live));
-        updated[turn] = Value::Array(updated_variants);
-        let serialized = serde_json::to_string_pretty(&updated)
-            .unwrap_or_else(|err| panic!("failed to serialize golden {}: {}", path.display(), err));
-        fs::write(&path, format!("{serialized}\n"))
-            .unwrap_or_else(|err| panic!("failed to write golden {}: {}", path.display(), err));
-        eprintln!(
-            "[golden] added variant baseline {template_type}/{scenario}/{turn} ({} variants)",
-            updated[turn].as_array().map_or(0, Vec::len)
-        );
-        return;
-    }
-
+        _ => recorded,
+    };
     let diagnostics = std::env::var_os("ORCHARD_GOLDEN_DIFF_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/test-output/golden-diffs")
         });
-    let primary = Value::Array(variants[0].clone());
     compare_strictly(
-        &primary,
+        primary,
         &live,
         &format!("{template_type}/{scenario}/{turn}"),
         &diagnostics,
     )
     .unwrap_or_else(|error| panic!("{error}"));
-}
-
-fn extract_variants(recorded: &Value, label: &str) -> Result<Vec<Vec<Value>>, String> {
-    let arr = recorded
-        .as_array()
-        .ok_or_else(|| format!("golden turn {label} is not an array"))?;
-    if arr.first().is_some_and(Value::is_array) {
-        arr.iter()
-            .enumerate()
-            .map(|(idx, item)| {
-                item.as_array()
-                    .cloned()
-                    .ok_or_else(|| format!("golden turn {label} variant {idx} is not an array"))
-            })
-            .collect()
-    } else {
-        Ok(vec![arr.clone()])
-    }
 }
 
 fn compare_strictly(
