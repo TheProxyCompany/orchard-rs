@@ -185,13 +185,14 @@ pub(crate) fn assert_or_record(
             .transpose()
             .unwrap_or_else(|error| panic!("{error}"))
             .unwrap_or_default();
-        if latest_variants.iter().any(|variant| variant.as_slice() == live) {
+        if latest_variants
+            .iter()
+            .any(|variant| variant.as_slice() == live)
+        {
             return;
         }
-        let mut updated_variants: Vec<Value> = latest_variants
-            .into_iter()
-            .map(Value::Array)
-            .collect();
+        let mut updated_variants: Vec<Value> =
+            latest_variants.into_iter().map(Value::Array).collect();
         updated_variants.push(Value::Array(live));
         updated[turn] = Value::Array(updated_variants);
         let serialized = serde_json::to_string_pretty(&updated)
