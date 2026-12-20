@@ -43,7 +43,9 @@ pub fn catalog_operations(identifier: &str) -> Option<ModelOperations> {
             .get("config.json")
     };
     if let Some(config) = config {
-        let descriptor: Value = serde_json::from_slice(&std::fs::read(config).ok()?).ok()?;
+        let descriptor = super::resolver::ModelResolver::normalize_config(
+            serde_json::from_slice(&std::fs::read(config).ok()?).ok()?,
+        );
         if let Some(model_type) = descriptor["model_type"].as_str() {
             if let Some(operations) = profile_operations(model_type, &descriptor) {
                 return Some(operations);
@@ -69,6 +71,7 @@ pub fn catalog_capabilities(identifier: &str) -> Option<Value> {
     }
     for (operation, flags) in [
         ("text_generation", &["language"][..]),
+        ("text_to_speech", &["audio_output", "media_only"][..]),
         (
             "duplex",
             &[
