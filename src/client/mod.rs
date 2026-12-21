@@ -1739,18 +1739,23 @@ fn value_to_text(value: &Value) -> String {
 /// Released spans exclude held stop text. Older engines can carry the last
 /// span's missing tail in the sampled token, before the item completes.
 fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String {
-    let spans_only = released_text && deltas.iter().any(|d| !d.state_events.is_empty());
+    let mut pending_raw = String::new();
+    let mut saw_state_events = false;
+    let mut last_message_slot: Option<usize> = None;
     let mut chunks: Vec<String> = Vec::new();
     let mut slots = HashMap::new();
     for delta in deltas {
         if delta.state_events.is_empty() {
-            if !spans_only {
-                if let Some(raw) = &delta.content {
-                    chunks.push(raw.clone());
+            if let Some(raw) = &delta.content {
+                match (released_text, last_message_slot) {
+                    (false, Some(slot)) => chunks[slot].push_str(raw),
+                    (true, _) if saw_state_events => (),
+                    _ => pending_raw.push_str(raw),
                 }
             }
             continue;
         }
+        saw_state_events = true;
         let mut spans = String::new();
         let mut last_span = None;
         let mut completions = Vec::new();
@@ -1771,6 +1776,7 @@ fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String
                     chunks.push(String::new());
                     chunks.len() - 1
                 });
+            last_message_slot = Some(slot);
             if event.event_type == "content_delta" && !event.delta.is_empty() {
                 chunks[slot].push_str(&event.delta);
                 if use_raw {
@@ -1783,15 +1789,9 @@ fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String
                 }
             }
         }
-        if use_raw {
-            if let Some(raw) = &delta.content {
-                if let Some(slot) = last_span {
-                    if let Some(tail) = raw.strip_prefix(&spans) {
-                        chunks[slot].push_str(tail);
-                    }
-                } else if completions.is_empty() && !raw.is_empty() {
-                    chunks.push(raw.clone());
-                }
+        if let (true, Some(slot), Some(raw)) = (use_raw, last_span, &delta.content) {
+            if let Some(tail) = raw.strip_prefix(&spans) {
+                chunks[slot].push_str(tail);
             }
         }
         for (slot, completed) in completions {
@@ -1800,7 +1800,11 @@ fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String
             }
         }
     }
-    chunks.concat()
+    if !saw_state_events || (!released_text && slots.is_empty()) {
+        pending_raw
+    } else {
+        chunks.concat()
+    }
 }
 
 fn aggregate_structured_items(deltas: &[ClientDelta]) -> (Vec<String>, Vec<ClientToolCall>) {
