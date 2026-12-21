@@ -1434,7 +1434,10 @@ fn process_state_event_for_output(
                     .to_string();
             }
         } else if let Some(value) = &event.value {
-            item.content = value_to_string(value);
+            let completed = value_to_string(value);
+            if item.item_type != "message" || completed.starts_with(&item.content) {
+                item.content = completed;
+            }
         }
     }
 }
@@ -1770,8 +1773,8 @@ fn process_state_event_for_streaming(
                     {
                         missing_tail =
                             Some(completed[item.accumulated_content.len()..].to_string());
-                    }
-                    if !completed.is_empty() {
+                        item.accumulated_content = completed;
+                    } else if item_type != "message" && !completed.is_empty() {
                         item.accumulated_content = completed;
                     }
                 }
