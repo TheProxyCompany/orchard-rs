@@ -1750,13 +1750,13 @@ fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String
 /// the assembly for an engine without `released_text`, where only `content` has
 /// the text that was still held when the reply was cut off.
 fn message_text_from_content_and_spans(deltas: &[ClientDelta]) -> String {
-    let mut text = String::new();
-    let mut completed_value = None;
+    let mut chunks: Vec<String> = Vec::new();
+    let mut item_slot: HashMap<(u32, String), usize> = HashMap::new();
 
     for delta in deltas {
         if delta.state_events.is_empty() {
             if let Some(content) = &delta.content {
-                text.push_str(content);
+                chunks.push(content.clone());
             }
             continue;
         }
@@ -1765,42 +1765,67 @@ fn message_text_from_content_and_spans(deltas: &[ClientDelta]) -> String {
             .state_events
             .iter()
             .any(|event| event.item_type != "message");
-        let message_content = delta
-            .state_events
-            .iter()
-            .filter(|event| event.item_type == "message" && event.event_type == "content_delta")
-            .map(|event| event.delta.as_str())
-            .collect::<String>();
-        let raw_content = delta
-            .content
-            .as_deref()
-            .filter(|content| !content.is_empty());
-        let delta_content = if has_non_message_event {
-            message_content.as_str()
-        } else {
-            raw_content.unwrap_or(message_content.as_str())
-        };
+        let mut message_content = String::new();
+        let mut last_message_slot: Option<usize> = None;
+        let mut completed_in_delta = false;
 
         for event in &delta.state_events {
-            if event.item_type == "message"
-                && event.event_type == "item_completed"
-                && event.value.is_some()
-                && text.is_empty()
-                && delta_content.is_empty()
-            {
-                completed_value = event.value.as_ref().map(value_to_text);
+            if event.item_type != "message" {
+                continue;
+            }
+            let key = (
+                event.output_index,
+                if event.identifier.is_empty() {
+                    "message".to_string()
+                } else {
+                    event.identifier.clone()
+                },
+            );
+            let slot = *item_slot.entry(key).or_insert_with(|| {
+                let idx = chunks.len();
+                chunks.push(String::new());
+                idx
+            });
+            if event.event_type == "content_delta" {
+                if !event.delta.is_empty() {
+                    message_content.push_str(&event.delta);
+                    chunks[slot].push_str(&event.delta);
+                    last_message_slot = Some(slot);
+                }
+            } else if event.event_type == "item_completed" {
+                if let Some(value) = &event.value {
+                    let completed = value_to_text(value);
+                    if !completed.is_empty() {
+                        chunks[slot] = completed;
+                        last_message_slot = Some(slot);
+                        completed_in_delta = true;
+                    }
+                }
             }
         }
 
-        if !delta_content.is_empty() {
-            text.push_str(delta_content);
+        if !has_non_message_event && !completed_in_delta {
+            if let Some(raw) = delta.content.as_deref().filter(|c| !c.is_empty()) {
+                if message_content.is_empty() {
+                    if let Some(slot) = last_message_slot {
+                        if chunks[slot].is_empty() {
+                            chunks[slot].push_str(raw);
+                        }
+                    } else {
+                        chunks.push(raw.to_string());
+                    }
+                } else if let Some(extra_tail) = raw.strip_prefix(message_content.as_str()) {
+                    if !extra_tail.is_empty() {
+                        if let Some(slot) = last_message_slot {
+                            chunks[slot].push_str(extra_tail);
+                        }
+                    }
+                }
+            }
         }
     }
 
-    if !text.is_empty() {
-        return text;
-    }
-    completed_value.unwrap_or_default()
+    chunks.concat()
 }
 
 /// A reply that carries state events is its message spans: `content` next to
@@ -1815,24 +1840,42 @@ fn message_text_from_spans(deltas: &[ClientDelta]) -> String {
             .collect();
     }
 
-    let mut text = String::new();
-    let mut completed_value = None;
+    let mut order: Vec<(u32, String)> = Vec::new();
+    let mut items: HashMap<(u32, String), String> = HashMap::new();
     let message_events = deltas
         .iter()
         .flat_map(|delta| &delta.state_events)
         .filter(|event| event.item_type == "message");
     for event in message_events {
+        let key = (
+            event.output_index,
+            if event.identifier.is_empty() {
+                "message".to_string()
+            } else {
+                event.identifier.clone()
+            },
+        );
+        if !items.contains_key(&key) {
+            order.push(key.clone());
+            items.insert(key.clone(), String::new());
+        }
+        let entry = items.get_mut(&key).expect("inserted above");
         if event.event_type == "content_delta" {
-            text.push_str(&event.delta);
-        } else if event.event_type == "item_completed" && event.value.is_some() {
-            completed_value = event.value.as_ref();
+            entry.push_str(&event.delta);
+        } else if event.event_type == "item_completed" {
+            if let Some(value) = &event.value {
+                let completed = value_to_text(value);
+                if !completed.is_empty() {
+                    *entry = completed;
+                }
+            }
         }
     }
 
-    if !text.is_empty() {
-        return text;
-    }
-    completed_value.map(value_to_text).unwrap_or_default()
+    order
+        .into_iter()
+        .filter_map(|key| items.remove(&key))
+        .collect()
 }
 
 fn aggregate_structured_items(deltas: &[ClientDelta]) -> (Vec<String>, Vec<ClientToolCall>) {
