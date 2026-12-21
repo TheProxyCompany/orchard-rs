@@ -1768,7 +1768,8 @@ fn process_state_event_for_streaming(
                         && completed.starts_with(&item.accumulated_content)
                         && completed.len() > item.accumulated_content.len()
                     {
-                        missing_tail = Some(completed[item.accumulated_content.len()..].to_string());
+                        missing_tail =
+                            Some(completed[item.accumulated_content.len()..].to_string());
                     }
                     if !completed.is_empty() {
                         item.accumulated_content = completed;
