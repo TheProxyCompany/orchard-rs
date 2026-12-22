@@ -166,13 +166,25 @@ pub(crate) fn assert_or_record(
         .get(turn)
         .unwrap_or_else(|| panic!("missing golden turn {template_type}/{scenario}/{turn}"));
 
+    let primary = match recorded.as_array() {
+        Some(variants) if variants.first().is_some_and(Value::is_array) => {
+            if !variants.iter().all(Value::is_array) {
+                panic!("invalid golden variants {template_type}/{scenario}/{turn}");
+            }
+            if variants.iter().skip(1).any(|v| v.as_array() == Some(&live)) {
+                return;
+            }
+            &variants[0]
+        }
+        _ => recorded,
+    };
     let diagnostics = std::env::var_os("ORCHARD_GOLDEN_DIFF_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/test-output/golden-diffs")
         });
     compare_strictly(
-        recorded,
+        primary,
         &live,
         &format!("{template_type}/{scenario}/{turn}"),
         &diagnostics,
