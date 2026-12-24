@@ -53,7 +53,7 @@ use tokio::sync::watch;
 use crate::fixture::{
     get_fixture, Model, GEMMA4_MODEL_ID, GPT_OSS_MODEL_ID, LLAMA_MODEL_ID, MODELS, QWEN_MODEL_ID,
 };
-use crate::golden_io::{drain_stream, golden_path, normalize, Turn};
+use crate::golden_io::{drain_stream, golden_path, normalize, turn_variants, Turn};
 
 /// Sampled positions of turn3 captured per trial. The known flip is at probe
 /// position 3 (event index 5): token 3575 "You" -> 976 "The" right after the
@@ -480,23 +480,40 @@ struct TurnComparison {
 }
 
 fn compare_turn(golden_turn: &Value, turn: &Turn) -> TurnComparison {
-    let mut golden_events = golden_turn.as_array().cloned().unwrap_or_default();
-    for event in &mut golden_events {
-        strip_top_logprobs(event);
-    }
+    let variants = turn_variants(golden_turn).unwrap_or_default();
     let mut live_events = normalize(&turn.events);
     for event in &mut live_events {
         strip_top_logprobs(event);
     }
-    let shared = golden_events.len().min(live_events.len());
-    let first_diff = (0..shared)
-        .find(|&index| golden_events[index] != live_events[index])
-        .or_else(|| (golden_events.len() != live_events.len()).then_some(shared));
+    let mut primary_diff = None;
+    let mut primary_len = 0;
+    for (variant_idx, variant) in variants.into_iter().enumerate() {
+        let mut golden_events = variant.to_vec();
+        for event in &mut golden_events {
+            strip_top_logprobs(event);
+        }
+        let shared = golden_events.len().min(live_events.len());
+        let first_diff = (0..shared)
+            .find(|&index| golden_events[index] != live_events[index])
+            .or_else(|| (golden_events.len() != live_events.len()).then_some(shared));
+        if first_diff.is_none() {
+            return TurnComparison {
+                matches: true,
+                first_diff: None,
+                live_events: live_events.len(),
+                golden_events: golden_events.len(),
+            };
+        }
+        if variant_idx == 0 {
+            primary_diff = first_diff;
+            primary_len = golden_events.len();
+        }
+    }
     TurnComparison {
-        matches: first_diff.is_none(),
-        first_diff,
+        matches: false,
+        first_diff: primary_diff,
         live_events: live_events.len(),
-        golden_events: golden_events.len(),
+        golden_events: primary_len,
     }
 }
 
@@ -539,10 +556,12 @@ fn probe_rows(turn: &Turn) -> (Vec<i64>, Vec<Value>) {
 }
 
 fn golden_probe_ids(golden_turn: &Value) -> Vec<i64> {
-    golden_turn
-        .as_array()
+    turn_variants(golden_turn)
+        .unwrap_or_default()
         .into_iter()
-        .flatten()
+        .next()
+        .unwrap_or(&[])
+        .iter()
         .filter(|event| event.get("type").and_then(Value::as_str) == Some("response.output_token"))
         .filter_map(|event| event.get("token_id").and_then(Value::as_i64))
         .take(PROBE_POSITIONS)
