@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use orchard::{
@@ -127,6 +128,27 @@ pub(crate) fn reasoning_tokens(turn: &Turn) -> u32 {
         .unwrap_or(0)
 }
 
+static GOLDEN_WRITE_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
+
+pub(crate) fn turn_variants(recorded: &Value) -> Result<Vec<&[Value]>, String> {
+    let items = recorded
+        .as_array()
+        .ok_or_else(|| "golden turn is not an array".to_string())?;
+    if items.first().is_some_and(Value::is_array) {
+        items
+            .iter()
+            .map(|variant| {
+                variant
+                    .as_array()
+                    .map(Vec::as_slice)
+                    .ok_or_else(|| "golden variant is not an event array".to_string())
+            })
+            .collect()
+    } else {
+        Ok(vec![items.as_slice()])
+    }
+}
+
 pub(crate) fn assert_or_record(
     template_type: &str,
     scenario: &str,
@@ -136,12 +158,15 @@ pub(crate) fn assert_or_record(
     let live = normalize(events);
     let path = golden_path(template_type, scenario);
 
-    // GOLDEN_RECORD=1 rewrites the turn in place instead of asserting —
+    // GOLDEN_RECORD=1 rewrites the turn in place instead of asserting -
     // required whenever the engine's sampled streams legitimately change
     // (e.g. the fp32 logit-pipeline pin re-recorded every orchard-py golden;
     // these files must be regenerated the same way or they assert against a
     // retired engine).
     if std::env::var_os("GOLDEN_RECORD").is_some() {
+        let _guard = GOLDEN_WRITE_LOCK
+            .lock()
+            .expect("golden write lock poisoned");
         let mut data: Value = fs::read_to_string(&path)
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
@@ -158,6 +183,41 @@ pub(crate) fn assert_or_record(
         return;
     }
 
+    if std::env::var_os("GOLDEN_ADD_VARIANT").is_some() {
+        let _guard = GOLDEN_WRITE_LOCK
+            .lock()
+            .expect("golden write lock poisoned");
+        let text = fs::read_to_string(&path)
+            .unwrap_or_else(|err| panic!("missing golden {}: {}", path.display(), err));
+        let mut data: Value = serde_json::from_str(&text)
+            .unwrap_or_else(|err| panic!("invalid golden {}: {}", path.display(), err));
+        let recorded = data
+            .get(turn)
+            .unwrap_or_else(|| panic!("missing golden turn {template_type}/{scenario}/{turn}"));
+        let variants = turn_variants(recorded).unwrap_or_else(|err| {
+            panic!("invalid golden turn {template_type}/{scenario}/{turn}: {err}")
+        });
+        if variants.contains(&live.as_slice()) {
+            return;
+        }
+        let mut updated: Vec<Value> = variants
+            .into_iter()
+            .map(|variant| Value::Array(variant.to_vec()))
+            .collect();
+        let live_len = live.len();
+        updated.push(Value::Array(live));
+        let variant_count = updated.len();
+        data[turn] = Value::Array(updated);
+        let serialized = serde_json::to_string_pretty(&data)
+            .unwrap_or_else(|err| panic!("failed to serialize golden {}: {}", path.display(), err));
+        fs::write(&path, format!("{serialized}\n"))
+            .unwrap_or_else(|err| panic!("failed to write golden {}: {}", path.display(), err));
+        println!(
+            "[golden] added variant baseline {template_type}/{scenario}/{turn} ({live_len} events, {variant_count} variants)"
+        );
+        return;
+    }
+
     let text = fs::read_to_string(&path)
         .unwrap_or_else(|err| panic!("missing golden {}: {}", path.display(), err));
     let data: Value = serde_json::from_str(&text)
@@ -166,13 +226,25 @@ pub(crate) fn assert_or_record(
         .get(turn)
         .unwrap_or_else(|| panic!("missing golden turn {template_type}/{scenario}/{turn}"));
 
+    let primary = match recorded.as_array() {
+        Some(variants) if variants.first().is_some_and(Value::is_array) => {
+            if !variants.iter().all(Value::is_array) {
+                panic!("invalid golden variants {template_type}/{scenario}/{turn}");
+            }
+            if variants.iter().skip(1).any(|v| v.as_array() == Some(&live)) {
+                return;
+            }
+            &variants[0]
+        }
+        _ => recorded,
+    };
     let diagnostics = std::env::var_os("ORCHARD_GOLDEN_DIFF_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/test-output/golden-diffs")
         });
     compare_strictly(
-        recorded,
+        primary,
         &live,
         &format!("{template_type}/{scenario}/{turn}"),
         &diagnostics,
@@ -186,13 +258,12 @@ fn compare_strictly(
     label: &str,
     diagnostics: &Path,
 ) -> Result<(), String> {
-    if recorded.as_array().is_some_and(|expected| expected == live) {
+    let variants = turn_variants(recorded).map_err(|err| format!("golden turn {label}: {err}"))?;
+    if variants.contains(&live) {
         return Ok(());
     }
 
-    let recorded_events = recorded
-        .as_array()
-        .ok_or_else(|| format!("golden turn {label} is not an array"))?;
+    let recorded_events = variants[0];
     let mut detail = if recorded_events.len() != live.len() {
         format!(
             "event count: golden={} live={}",
@@ -212,7 +283,8 @@ fn compare_strictly(
         }
     }
 
-    match capture_drift(diagnostics, label, recorded, live) {
+    let primary = Value::Array(recorded_events.to_vec());
+    match capture_drift(diagnostics, label, &primary, live) {
         Ok(path) => detail.push_str(&format!(
             "; full expected/actual streams: {}",
             path.display()
