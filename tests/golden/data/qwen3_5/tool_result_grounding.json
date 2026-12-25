@@ -3125,7 +3125,238 @@
         },
         "stop_token_id": null,
         "stop_token": null,
-        "generation": {"model": "Qwen/Qwen3.5-4B","tokens": [31248,11,279,1156,369,9859,364,279,8831,303,5655,12510,13,6558,728,1151,539,85595,1092,7141,353,599,2420,13,8406,11,1245,11,1017,579,264,709,2512,615,67017,421,4829,264,3602,430,264,5555,13,2844,4816,4574,364,411,1622,13,271,5170,11,353,1144,310,1236,2617,353,599,279,1245,4868,13,561,709,7225,264,3602,11,321,279,1156,3766,328,22987,12510,3158,353,1220,1716,413,279,3602,803,369,12083,22405,13,8439,5655,12510,369,264,1575,20654,3177,11,353,1683,424,579,5902,310,958,424,430,369,1973,866,4945,3447,13,4558,40,1220,10046,310,1562,279,615,67017,709,440,279,3602,716,310,328,22987,12510,3158,6558,728,5759,279,709,1562,9971,1608,279,2483,11535,9212,13,9358,353,615,279,1965,494,279,5224,11,353,628,8385,279,9468,1928,1040,9039,11,4530,11,4831,2487,321,2945,424,310,279,1156,303,264,2708,321,61446,11233,13,1358,40,3172,1562,279,615,67017,709,440,279,3602,5555,716,310,328,22987,12510,3158,198,248069,248058,198,27,1628,27362,67017,29,198,27,15704,28,2447,29,198,22987,12510,198,510,15704,29,198,510,1628,29,198,248059],"thinking": true}
+        "generation": {
+          "model": "Qwen/Qwen3.5-4B",
+          "tokens": [
+            31248,
+            11,
+            279,
+            1156,
+            369,
+            9859,
+            364,
+            279,
+            8831,
+            303,
+            5655,
+            12510,
+            13,
+            6558,
+            728,
+            1151,
+            539,
+            85595,
+            1092,
+            7141,
+            353,
+            599,
+            2420,
+            13,
+            8406,
+            11,
+            1245,
+            11,
+            1017,
+            579,
+            264,
+            709,
+            2512,
+            615,
+            67017,
+            421,
+            4829,
+            264,
+            3602,
+            430,
+            264,
+            5555,
+            13,
+            2844,
+            4816,
+            4574,
+            364,
+            411,
+            1622,
+            13,
+            271,
+            5170,
+            11,
+            353,
+            1144,
+            310,
+            1236,
+            2617,
+            353,
+            599,
+            279,
+            1245,
+            4868,
+            13,
+            561,
+            709,
+            7225,
+            264,
+            3602,
+            11,
+            321,
+            279,
+            1156,
+            3766,
+            328,
+            22987,
+            12510,
+            3158,
+            353,
+            1220,
+            1716,
+            413,
+            279,
+            3602,
+            803,
+            369,
+            12083,
+            22405,
+            13,
+            8439,
+            5655,
+            12510,
+            369,
+            264,
+            1575,
+            20654,
+            3177,
+            11,
+            353,
+            1683,
+            424,
+            579,
+            5902,
+            310,
+            958,
+            424,
+            430,
+            369,
+            1973,
+            866,
+            4945,
+            3447,
+            13,
+            4558,
+            40,
+            1220,
+            10046,
+            310,
+            1562,
+            279,
+            615,
+            67017,
+            709,
+            440,
+            279,
+            3602,
+            716,
+            310,
+            328,
+            22987,
+            12510,
+            3158,
+            6558,
+            728,
+            5759,
+            279,
+            709,
+            1562,
+            9971,
+            1608,
+            279,
+            2483,
+            11535,
+            9212,
+            13,
+            9358,
+            353,
+            615,
+            279,
+            1965,
+            494,
+            279,
+            5224,
+            11,
+            353,
+            628,
+            8385,
+            279,
+            9468,
+            1928,
+            1040,
+            9039,
+            11,
+            4530,
+            11,
+            4831,
+            2487,
+            321,
+            2945,
+            424,
+            310,
+            279,
+            1156,
+            303,
+            264,
+            2708,
+            321,
+            61446,
+            11233,
+            13,
+            1358,
+            40,
+            3172,
+            1562,
+            279,
+            615,
+            67017,
+            709,
+            440,
+            279,
+            3602,
+            5555,
+            716,
+            310,
+            328,
+            22987,
+            12510,
+            3158,
+            198,
+            248069,
+            248058,
+            198,
+            27,
+            1628,
+            27362,
+            67017,
+            29,
+            198,
+            27,
+            15704,
+            28,
+            2447,
+            29,
+            198,
+            22987,
+            12510,
+            198,
+            510,
+            15704,
+            29,
+            198,
+            510,
+            1628,
+            29,
+            198,
+            248059
+          ],
+          "thinking": true
+        }
       }
     },
     {
@@ -3133,2406 +3364,5127 @@
     }
   ],
   "turn2": [
-    {
-      "type": "response.created",
-      "sequence_number": 0,
-      "response": {
-        "id": "resp_0",
-        "object": "response",
-        "created_at": null,
-        "completed_at": null,
-        "status": "in_progress",
-        "incomplete_details": null,
-        "model": "Qwen/Qwen3.5-4B",
-        "output": [],
-        "usage": null,
-        "stop_token_id": null,
-        "stop_token": null
-      }
-    },
-    {
-      "type": "response.in_progress",
-      "sequence_number": 1,
-      "response": {
-        "id": "resp_0",
-        "object": "response",
-        "created_at": null,
-        "completed_at": null,
-        "status": "in_progress",
-        "incomplete_details": null,
-        "model": "Qwen/Qwen3.5-4B",
-        "output": [],
-        "usage": null,
-        "stop_token_id": null,
-        "stop_token": null
-      }
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 2,
-      "token_id": 760,
-      "content": "The"
-    },
-    {
-      "type": "response.output_item.added",
-      "sequence_number": 3,
-      "output_index": 0,
-      "item": {
-        "type": "reasoning",
-        "id": "reasoning_0",
-        "status": "in_progress",
-        "summary": [],
-        "content": [],
-        "encrypted_content": null
-      }
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 4,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "The"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 5,
-      "token_id": 1156,
-      "content": " user"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 6,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " user"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 7,
-      "token_id": 4439,
-      "content": " asked"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 8,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " asked"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 9,
-      "token_id": 883,
-      "content": " about"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 10,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " about"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 11,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 12,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 13,
-      "token_id": 8831,
-      "content": " weather"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 14,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " weather"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 15,
-      "token_id": 303,
-      "content": " in"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 16,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " in"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 17,
-      "token_id": 5655,
-      "content": " San"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 18,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " San"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 19,
-      "token_id": 12510,
-      "content": " Francisco"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 20,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Francisco"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 21,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 22,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "."
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 23,
-      "token_id": 353,
-      "content": " I"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 24,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " I"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 25,
-      "token_id": 599,
-      "content": " have"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 26,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " have"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 27,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 28,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 29,
-      "token_id": 8831,
-      "content": " weather"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 30,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " weather"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 31,
-      "token_id": 795,
-      "content": " data"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 32,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " data"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 33,
-      "token_id": 494,
-      "content": " from"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 34,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " from"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 35,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 36,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 37,
-      "token_id": 5224,
-      "content": " tool"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 38,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " tool"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 39,
-      "token_id": 1562,
-      "content": " call"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 40,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " call"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 41,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 42,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "."
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 43,
-      "token_id": 6558,
-      "content": " Let"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 44,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Let"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 45,
-      "token_id": 728,
-      "content": " me"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 46,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " me"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 47,
-      "token_id": 4191,
-      "content": " share"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 48,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " share"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 49,
-      "token_id": 411,
-      "content": " this"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 50,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " this"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 51,
-      "token_id": 1928,
-      "content": " information"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 52,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " information"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 53,
-      "token_id": 440,
-      "content": " with"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 54,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " with"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 55,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 56,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 57,
-      "token_id": 1156,
-      "content": " user"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 58,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " user"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 59,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 60,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "."
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 61,
-      "token_id": 271,
-      "content": "\n\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 62,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 63,
-      "token_id": 760,
-      "content": "The"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 64,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "The"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 65,
-      "token_id": 8831,
-      "content": " weather"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 66,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " weather"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 67,
-      "token_id": 795,
-      "content": " data"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 68,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " data"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 69,
-      "token_id": 4774,
-      "content": " shows"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 70,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " shows"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 71,
-      "token_id": 25,
-      "content": ":"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 72,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": ":"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 73,
-      "token_id": 198,
-      "content": "\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 74,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 75,
-      "token_id": 12,
-      "content": "-"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 76,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "-"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 77,
-      "token_id": 35794,
-      "content": " Temperature"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 78,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Temperature"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 79,
-      "token_id": 25,
-      "content": ":"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 80,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": ":"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 81,
-      "token_id": 220,
-      "content": " "
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 82,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " "
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 83,
-      "token_id": 24,
-      "content": "9"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 84,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "9"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 85,
-      "token_id": 29922,
-      "content": "°C"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 86,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "°C"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 87,
-      "token_id": 198,
-      "content": "\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 88,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 89,
-      "token_id": 12,
-      "content": "-"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 90,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "-"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 91,
-      "token_id": 14738,
-      "content": " Condition"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 92,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Condition"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 93,
-      "token_id": 25,
-      "content": ":"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 94,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": ":"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 95,
-      "token_id": 11456,
-      "content": " snow"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 96,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " snow"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 97,
-      "token_id": 286,
-      "content": "ing"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 98,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "ing"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 99,
-      "token_id": 198,
-      "content": "\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 100,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 101,
-      "token_id": 12,
-      "content": "-"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 102,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "-"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 103,
-      "token_id": 7703,
-      "content": " Unit"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 104,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Unit"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 105,
-      "token_id": 25,
-      "content": ":"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 106,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": ":"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 107,
-      "token_id": 272,
-      "content": " c"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 108,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " c"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 109,
-      "token_id": 38915,
-      "content": "elsius"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 110,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "elsius"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 111,
-      "token_id": 271,
-      "content": "\n\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 112,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 113,
-      "token_id": 1919,
-      "content": "This"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 114,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "This"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 115,
-      "token_id": 369,
-      "content": " is"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 116,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " is"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 117,
-      "token_id": 4847,
-      "content": " quite"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 118,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " quite"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 119,
-      "token_id": 17957,
-      "content": " unusual"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 120,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " unusual"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 121,
-      "token_id": 364,
-      "content": " for"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 122,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " for"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 123,
-      "token_id": 5655,
-      "content": " San"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 124,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " San"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 125,
-      "token_id": 12510,
-      "content": " Francisco"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 126,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " Francisco"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 127,
-      "token_id": 430,
-      "content": " as"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 128,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " as"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 129,
-      "token_id": 11456,
-      "content": " snow"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 130,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " snow"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 131,
-      "token_id": 286,
-      "content": "ing"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 132,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "ing"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 133,
-      "token_id": 1017,
-      "content": " there"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 134,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " there"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 135,
-      "token_id": 369,
-      "content": " is"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 136,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " is"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 137,
-      "token_id": 8581,
-      "content": " rare"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 138,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " rare"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 139,
-      "token_id": 11,
-      "content": ","
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 140,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": ","
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 141,
-      "token_id": 694,
-      "content": " but"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 142,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " but"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 143,
-      "token_id": 353,
-      "content": " I"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 144,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " I"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 145,
-      "token_id": 3172,
-      "content": "'ll"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 146,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "'ll"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 147,
-      "token_id": 1066,
-      "content": " just"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 148,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " just"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 149,
-      "token_id": 1830,
-      "content": " report"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 150,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " report"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 151,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 152,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 153,
-      "token_id": 795,
-      "content": " data"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 154,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " data"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 155,
-      "token_id": 353,
-      "content": " I"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 156,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " I"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 157,
-      "token_id": 3816,
-      "content": " received"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 158,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " received"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 159,
-      "token_id": 494,
-      "content": " from"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 160,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " from"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 161,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 162,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " the"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 163,
-      "token_id": 5224,
-      "content": " tool"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 164,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": " tool"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 165,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 166,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "."
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 167,
-      "token_id": 198,
-      "content": "\n"
-    },
-    {
-      "type": "response.reasoning.delta",
-      "sequence_number": 168,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "delta": "\n"
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 169,
-      "token_id": 248069,
-      "content": "</think>"
-    },
-    {
-      "type": "response.reasoning.done",
-      "sequence_number": 170,
-      "item_id": "reasoning_0",
-      "output_index": 0,
-      "content_index": 0,
-      "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
-    },
-    {
-      "type": "response.output_item.done",
-      "sequence_number": 171,
-      "output_index": 0,
-      "item": {
-        "type": "reasoning",
-        "id": "reasoning_0",
-        "status": "completed",
-        "summary": [],
-        "content": [
-          {
-            "type": "reasoning_text",
-            "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
-          }
-        ],
-        "encrypted_content": null
-      }
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 172,
-      "token_id": 271,
-      "content": "\n\n"
-    },
-    {
-      "type": "response.output_item.added",
-      "sequence_number": 173,
-      "output_index": 1,
-      "item": {
-        "type": "message",
-        "id": "msg_0",
-        "status": "in_progress",
-        "role": "assistant",
-        "content": []
-      }
-    },
-    {
-      "type": "response.content_part.added",
-      "sequence_number": 174,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "part": {
-        "type": "output_text",
-        "text": "",
-        "annotations": [],
+    [
+      {
+        "type": "response.created",
+        "sequence_number": 0,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "in_progress",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [],
+          "usage": null,
+          "stop_token_id": null,
+          "stop_token": null
+        }
+      },
+      {
+        "type": "response.in_progress",
+        "sequence_number": 1,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "in_progress",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [],
+          "usage": null,
+          "stop_token_id": null,
+          "stop_token": null
+        }
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 2,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.output_item.added",
+        "sequence_number": 3,
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "reasoning_0",
+          "status": "in_progress",
+          "summary": [],
+          "content": [],
+          "encrypted_content": null
+        }
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 4,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "The"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 5,
+        "token_id": 1156,
+        "content": " user"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 6,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " user"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 7,
+        "token_id": 4439,
+        "content": " asked"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 8,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " asked"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 9,
+        "token_id": 883,
+        "content": " about"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 10,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " about"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 11,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 12,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 13,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 14,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 15,
+        "token_id": 303,
+        "content": " in"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 16,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " in"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 17,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 18,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " San"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 19,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 20,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Francisco"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 21,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 22,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 23,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 24,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 25,
+        "token_id": 599,
+        "content": " have"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 26,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " have"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 27,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 28,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 29,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 30,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 31,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 32,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 33,
+        "token_id": 494,
+        "content": " from"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 34,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " from"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 35,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 36,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 37,
+        "token_id": 5224,
+        "content": " tool"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 38,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " tool"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 39,
+        "token_id": 1562,
+        "content": " call"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 40,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " call"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 41,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 42,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 43,
+        "token_id": 6558,
+        "content": " Let"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 44,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Let"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 45,
+        "token_id": 728,
+        "content": " me"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 46,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " me"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 47,
+        "token_id": 4191,
+        "content": " share"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 48,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " share"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 49,
+        "token_id": 411,
+        "content": " this"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 50,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " this"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 51,
+        "token_id": 1928,
+        "content": " information"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 52,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " information"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 53,
+        "token_id": 440,
+        "content": " with"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 54,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " with"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 55,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 56,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 57,
+        "token_id": 1156,
+        "content": " user"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 58,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " user"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 59,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 60,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 61,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 62,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 63,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 64,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "The"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 65,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 66,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 67,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 68,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 69,
+        "token_id": 4774,
+        "content": " shows"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 70,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " shows"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 71,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 72,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 73,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 74,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 75,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 76,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 77,
+        "token_id": 35794,
+        "content": " Temperature"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 78,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Temperature"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 79,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 80,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 81,
+        "token_id": 220,
+        "content": " "
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 82,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " "
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 83,
+        "token_id": 24,
+        "content": "9"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 84,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "9"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 85,
+        "token_id": 29922,
+        "content": "°C"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 86,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "°C"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 87,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 88,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 89,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 90,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 91,
+        "token_id": 14738,
+        "content": " Condition"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 92,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Condition"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 93,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 94,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 95,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 96,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " snow"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 97,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 98,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "ing"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 99,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 100,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 101,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 102,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 103,
+        "token_id": 7703,
+        "content": " Unit"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 104,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Unit"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 105,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 106,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 107,
+        "token_id": 272,
+        "content": " c"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 108,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " c"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 109,
+        "token_id": 38915,
+        "content": "elsius"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 110,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "elsius"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 111,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 112,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 113,
+        "token_id": 1919,
+        "content": "This"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 114,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "This"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 115,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 116,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " is"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 117,
+        "token_id": 4847,
+        "content": " quite"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 118,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " quite"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 119,
+        "token_id": 17957,
+        "content": " unusual"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 120,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " unusual"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 121,
+        "token_id": 364,
+        "content": " for"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 122,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " for"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 123,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 124,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " San"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 125,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 126,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Francisco"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 127,
+        "token_id": 430,
+        "content": " as"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 128,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " as"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 129,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 130,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " snow"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 131,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 132,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "ing"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 133,
+        "token_id": 1017,
+        "content": " there"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 134,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " there"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 135,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 136,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " is"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 137,
+        "token_id": 8581,
+        "content": " rare"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 138,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " rare"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 139,
+        "token_id": 11,
+        "content": ","
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 140,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ","
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 141,
+        "token_id": 694,
+        "content": " but"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 142,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " but"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 143,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 144,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 145,
+        "token_id": 3172,
+        "content": "'ll"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 146,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "'ll"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 147,
+        "token_id": 1066,
+        "content": " just"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 148,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " just"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 149,
+        "token_id": 1830,
+        "content": " report"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 150,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " report"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 151,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 152,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 153,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 154,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 155,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 156,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 157,
+        "token_id": 3816,
+        "content": " received"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 158,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " received"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 159,
+        "token_id": 494,
+        "content": " from"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 160,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " from"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 161,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 162,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 163,
+        "token_id": 5224,
+        "content": " tool"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 164,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " tool"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 165,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 166,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 167,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 168,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 169,
+        "token_id": 248069,
+        "content": "</think>"
+      },
+      {
+        "type": "response.reasoning.done",
+        "sequence_number": 170,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+      },
+      {
+        "type": "response.output_item.done",
+        "sequence_number": 171,
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "reasoning_0",
+          "status": "completed",
+          "summary": [],
+          "content": [
+            {
+              "type": "reasoning_text",
+              "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+            }
+          ],
+          "encrypted_content": null
+        }
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 172,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_item.added",
+        "sequence_number": 173,
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg_0",
+          "status": "in_progress",
+          "role": "assistant",
+          "content": []
+        }
+      },
+      {
+        "type": "response.content_part.added",
+        "sequence_number": 174,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "text": "",
+          "annotations": [],
+          "logprobs": []
+        }
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 175,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
         "logprobs": []
-      }
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 175,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "\n\n",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 176,
-      "token_id": 760,
-      "content": "The"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 177,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "The",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 178,
-      "token_id": 1428,
-      "content": " current"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 179,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " current",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 180,
-      "token_id": 8831,
-      "content": " weather"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 181,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " weather",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 182,
-      "token_id": 303,
-      "content": " in"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 183,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " in",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 184,
-      "token_id": 5655,
-      "content": " San"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 185,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " San",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 186,
-      "token_id": 12510,
-      "content": " Francisco"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 187,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " Francisco",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 188,
-      "token_id": 369,
-      "content": " is"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 189,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " is",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 190,
-      "token_id": 4847,
-      "content": " quite"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 191,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " quite",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 192,
-      "token_id": 17957,
-      "content": " unusual"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 193,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " unusual",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 194,
-      "token_id": 0,
-      "content": "!"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 195,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "!",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 196,
-      "token_id": 10235,
-      "content": " According"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 197,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " According",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 198,
-      "token_id": 310,
-      "content": " to"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 199,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " to",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 200,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 201,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " the",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 202,
-      "token_id": 5362,
-      "content": " latest"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 203,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " latest",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 204,
-      "token_id": 2560,
-      "content": " update"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 205,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " update",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 206,
-      "token_id": 25,
-      "content": ":"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 207,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ":",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 208,
-      "token_id": 271,
-      "content": "\n\n"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 209,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "\n\n",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 210,
-      "token_id": 12,
-      "content": "-"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 211,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "-",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 212,
-      "token_id": 2972,
-      "content": " **"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 213,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " **",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 214,
-      "token_id": 39346,
-      "content": "Temperature"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 215,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "Temperature",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 216,
-      "token_id": 64700,
-      "content": ":**"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 217,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ":**",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 218,
-      "token_id": 220,
-      "content": " "
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 219,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " ",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 220,
-      "token_id": 24,
-      "content": "9"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 221,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "9",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 222,
-      "token_id": 29922,
-      "content": "°C"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 223,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "°C",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 224,
-      "token_id": 318,
-      "content": " ("
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 225,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " (",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 226,
-      "token_id": 19,
-      "content": "4"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 227,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "4",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 228,
-      "token_id": 23,
-      "content": "8"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 229,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "8",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 230,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 231,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ".",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 232,
-      "token_id": 17,
-      "content": "2"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 233,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "2",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 234,
-      "token_id": 56498,
-      "content": "°F"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 235,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "°F",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 236,
-      "token_id": 8,
-      "content": ")"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 237,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ")",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 238,
-      "token_id": 198,
-      "content": "\n"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 239,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "\n",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 240,
-      "token_id": 12,
-      "content": "-"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 241,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "-",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 242,
-      "token_id": 2972,
-      "content": " **"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 243,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " **",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 244,
-      "token_id": 10234,
-      "content": "Condition"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 245,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "Condition",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 246,
-      "token_id": 64700,
-      "content": ":**"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 247,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ":**",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 248,
-      "token_id": 18331,
-      "content": " Snow"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 249,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " Snow",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 250,
-      "token_id": 286,
-      "content": "ing"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 251,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "ing",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 252,
-      "token_id": 271,
-      "content": "\n\n"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 253,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "\n\n",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 254,
-      "token_id": 1919,
-      "content": "This"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 255,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "This",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 256,
-      "token_id": 369,
-      "content": " is"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 257,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " is",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 258,
-      "token_id": 8581,
-      "content": " rare"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 259,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " rare",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 260,
-      "token_id": 364,
-      "content": " for"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 261,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " for",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 262,
-      "token_id": 5655,
-      "content": " San"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 263,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " San",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 264,
-      "token_id": 12510,
-      "content": " Francisco"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 265,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " Francisco",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 266,
-      "token_id": 11,
-      "content": ","
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 267,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ",",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 268,
-      "token_id": 430,
-      "content": " as"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 269,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " as",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 270,
-      "token_id": 11456,
-      "content": " snow"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 271,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " snow",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 272,
-      "token_id": 369,
-      "content": " is"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 273,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " is",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 274,
-      "token_id": 38864,
-      "content": " uncommon"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 275,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " uncommon",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 276,
-      "token_id": 303,
-      "content": " in"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 277,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " in",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 278,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 279,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " the",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 280,
-      "token_id": 3177,
-      "content": " city"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 281,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " city",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 282,
-      "token_id": 13,
-      "content": "."
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 283,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": ".",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 284,
-      "token_id": 1921,
-      "content": " But"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 285,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " But",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 286,
-      "token_id": 424,
-      "content": " it"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 287,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " it",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 288,
-      "token_id": 579,
-      "content": "'s"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 289,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "'s",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 290,
-      "token_id": 7590,
-      "content": " certainly"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 291,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " certainly",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 292,
-      "token_id": 524,
-      "content": " not"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 293,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " not",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 294,
-      "token_id": 264,
-      "content": " a"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 295,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " a",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 296,
-      "token_id": 13852,
-      "content": " typical"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 297,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " typical",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 298,
-      "token_id": 8831,
-      "content": " weather"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 299,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " weather",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 300,
-      "token_id": 5215,
-      "content": " pattern"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 301,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " pattern",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 302,
-      "token_id": 364,
-      "content": " for"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 303,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " for",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 304,
-      "token_id": 279,
-      "content": " the"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 305,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " the",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 306,
-      "token_id": 8881,
-      "content": " Bay"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 307,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " Bay",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 308,
-      "token_id": 11687,
-      "content": " Area"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 309,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": " Area",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_token",
-      "sequence_number": 310,
-      "token_id": 0,
-      "content": "!"
-    },
-    {
-      "type": "response.output_text.delta",
-      "sequence_number": 311,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "delta": "!",
-      "logprobs": []
-    },
-    {
-      "type": "response.output_text.done",
-      "sequence_number": 312,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
-      "logprobs": []
-    },
-    {
-      "type": "response.content_part.done",
-      "sequence_number": 313,
-      "item_id": "msg_0",
-      "output_index": 1,
-      "content_index": 0,
-      "part": {
-        "type": "output_text",
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 176,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 177,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "The",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 178,
+        "token_id": 1428,
+        "content": " current"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 179,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " current",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 180,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 181,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " weather",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 182,
+        "token_id": 303,
+        "content": " in"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 183,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " in",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 184,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 185,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " San",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 186,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 187,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Francisco",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 188,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 189,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 190,
+        "token_id": 4847,
+        "content": " quite"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 191,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " quite",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 192,
+        "token_id": 17957,
+        "content": " unusual"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 193,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " unusual",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 194,
+        "token_id": 0,
+        "content": "!"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 195,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "!",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 196,
+        "token_id": 10235,
+        "content": " According"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 197,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " According",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 198,
+        "token_id": 310,
+        "content": " to"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 199,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " to",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 200,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 201,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " the",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 202,
+        "token_id": 5362,
+        "content": " latest"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 203,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " latest",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 204,
+        "token_id": 2560,
+        "content": " update"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 205,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " update",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 206,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 207,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 208,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 209,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 210,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 211,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "-",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 212,
+        "token_id": 2972,
+        "content": " **"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 213,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " **",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 214,
+        "token_id": 39346,
+        "content": "Temperature"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 215,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Temperature",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 216,
+        "token_id": 64700,
+        "content": ":**"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 217,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":**",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 218,
+        "token_id": 220,
+        "content": " "
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 219,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " ",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 220,
+        "token_id": 24,
+        "content": "9"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 221,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "9",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 222,
+        "token_id": 29922,
+        "content": "°C"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 223,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "°C",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 224,
+        "token_id": 318,
+        "content": " ("
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 225,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " (",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 226,
+        "token_id": 19,
+        "content": "4"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 227,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "4",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 228,
+        "token_id": 23,
+        "content": "8"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 229,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "8",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 230,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 231,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ".",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 232,
+        "token_id": 17,
+        "content": "2"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 233,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "2",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 234,
+        "token_id": 56498,
+        "content": "°F"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 235,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "°F",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 236,
+        "token_id": 8,
+        "content": ")"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 237,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ")",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 238,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 239,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 240,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 241,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "-",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 242,
+        "token_id": 2972,
+        "content": " **"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 243,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " **",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 244,
+        "token_id": 10234,
+        "content": "Condition"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 245,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Condition",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 246,
+        "token_id": 64700,
+        "content": ":**"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 247,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":**",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 248,
+        "token_id": 18331,
+        "content": " Snow"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 249,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Snow",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 250,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 251,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "ing",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 252,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 253,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 254,
+        "token_id": 1919,
+        "content": "This"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 255,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "This",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 256,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 257,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 258,
+        "token_id": 8581,
+        "content": " rare"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 259,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " rare",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 260,
+        "token_id": 364,
+        "content": " for"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 261,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " for",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 262,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 263,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " San",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 264,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 265,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Francisco",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 266,
+        "token_id": 11,
+        "content": ","
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 267,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ",",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 268,
+        "token_id": 430,
+        "content": " as"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 269,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " as",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 270,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 271,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " snow",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 272,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 273,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 274,
+        "token_id": 38864,
+        "content": " uncommon"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 275,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " uncommon",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 276,
+        "token_id": 303,
+        "content": " in"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 277,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " in",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 278,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 279,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " the",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 280,
+        "token_id": 3177,
+        "content": " city"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 281,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " city",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 282,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 283,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ".",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 284,
+        "token_id": 1921,
+        "content": " But"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 285,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " But",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 286,
+        "token_id": 424,
+        "content": " it"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 287,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " it",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 288,
+        "token_id": 579,
+        "content": "'s"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 289,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "'s",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 290,
+        "token_id": 7590,
+        "content": " certainly"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 291,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " certainly",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 292,
+        "token_id": 524,
+        "content": " not"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 293,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " not",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 294,
+        "token_id": 264,
+        "content": " a"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 295,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " a",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 296,
+        "token_id": 13852,
+        "content": " typical"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 297,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " typical",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 298,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 299,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " weather",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 300,
+        "token_id": 5215,
+        "content": " pattern"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 301,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " pattern",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 302,
+        "token_id": 364,
+        "content": " for"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 303,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " for",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 304,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 305,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " the",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 306,
+        "token_id": 8881,
+        "content": " Bay"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 307,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Bay",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 308,
+        "token_id": 11687,
+        "content": " Area"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 309,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Area",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 310,
+        "token_id": 0,
+        "content": "!"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 311,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "!",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_text.done",
+        "sequence_number": 312,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
         "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
-        "annotations": [],
         "logprobs": []
-      }
-    },
-    {
-      "type": "response.output_item.done",
-      "sequence_number": 314,
-      "output_index": 1,
-      "item": {
-        "type": "message",
-        "id": "msg_0",
-        "status": "completed",
-        "role": "assistant",
-        "content": [
-          {
-            "type": "output_text",
-            "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
-            "annotations": [],
-            "logprobs": []
-          }
-        ]
-      }
-    },
-    {
-      "type": "response.completed",
-      "sequence_number": 315,
-      "response": {
-        "id": "resp_0",
-        "object": "response",
-        "created_at": null,
-        "completed_at": null,
-        "status": "completed",
-        "incomplete_details": null,
-        "model": "Qwen/Qwen3.5-4B",
-        "output": [
-          {
-            "type": "reasoning",
-            "id": "reasoning_0",
-            "status": "completed",
-            "summary": [],
-            "content": [
-              {
-                "type": "reasoning_text",
-                "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
-              }
+      },
+      {
+        "type": "response.content_part.done",
+        "sequence_number": 313,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
+          "annotations": [],
+          "logprobs": []
+        }
+      },
+      {
+        "type": "response.output_item.done",
+        "sequence_number": 314,
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg_0",
+          "status": "completed",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
+              "annotations": [],
+              "logprobs": []
+            }
+          ]
+        }
+      },
+      {
+        "type": "response.completed",
+        "sequence_number": 315,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "completed",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [
+            {
+              "type": "reasoning",
+              "id": "reasoning_0",
+              "status": "completed",
+              "summary": [],
+              "content": [
+                {
+                  "type": "reasoning_text",
+                  "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+                }
+              ],
+              "encrypted_content": null
+            },
+            {
+              "type": "message",
+              "id": "msg_0",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
+                  "annotations": [],
+                  "logprobs": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 371,
+            "output_tokens": 154,
+            "total_tokens": 525,
+            "input_tokens_details": {
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 84
+            }
+          },
+          "stop_token_id": 248046,
+          "stop_token": "<|im_end|>",
+          "generation": {
+            "model": "Qwen/Qwen3.5-4B",
+            "tokens": [
+              760,
+              1156,
+              4439,
+              883,
+              279,
+              8831,
+              303,
+              5655,
+              12510,
+              13,
+              353,
+              599,
+              279,
+              8831,
+              795,
+              494,
+              279,
+              5224,
+              1562,
+              13,
+              6558,
+              728,
+              4191,
+              411,
+              1928,
+              440,
+              279,
+              1156,
+              13,
+              271,
+              760,
+              8831,
+              795,
+              4774,
+              25,
+              198,
+              12,
+              35794,
+              25,
+              220,
+              24,
+              29922,
+              198,
+              12,
+              14738,
+              25,
+              11456,
+              286,
+              198,
+              12,
+              7703,
+              25,
+              272,
+              38915,
+              271,
+              1919,
+              369,
+              4847,
+              17957,
+              364,
+              5655,
+              12510,
+              430,
+              11456,
+              286,
+              1017,
+              369,
+              8581,
+              11,
+              694,
+              353,
+              3172,
+              1066,
+              1830,
+              279,
+              795,
+              353,
+              3816,
+              494,
+              279,
+              5224,
+              13,
+              198,
+              248069,
+              271,
+              760,
+              1428,
+              8831,
+              303,
+              5655,
+              12510,
+              369,
+              4847,
+              17957,
+              0,
+              10235,
+              310,
+              279,
+              5362,
+              2560,
+              25,
+              271,
+              12,
+              2972,
+              39346,
+              64700,
+              220,
+              24,
+              29922,
+              318,
+              19,
+              23,
+              13,
+              17,
+              56498,
+              8,
+              198,
+              12,
+              2972,
+              10234,
+              64700,
+              18331,
+              286,
+              271,
+              1919,
+              369,
+              8581,
+              364,
+              5655,
+              12510,
+              11,
+              430,
+              11456,
+              369,
+              38864,
+              303,
+              279,
+              3177,
+              13,
+              1921,
+              424,
+              579,
+              7590,
+              524,
+              264,
+              13852,
+              8831,
+              5215,
+              364,
+              279,
+              8881,
+              11687,
+              0
             ],
-            "encrypted_content": null
-          },
-          {
-            "type": "message",
-            "id": "msg_0",
-            "status": "completed",
-            "role": "assistant",
-            "content": [
-              {
-                "type": "output_text",
-                "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snow is uncommon in the city. But it's certainly not a typical weather pattern for the Bay Area!",
-                "annotations": [],
-                "logprobs": []
-              }
-            ]
+            "thinking": true
           }
-        ],
-        "usage": {
-          "input_tokens": 371,
-          "output_tokens": 154,
-          "total_tokens": 525,
-          "input_tokens_details": {
-            "cached_tokens": 0
-          },
-          "output_tokens_details": {
-            "reasoning_tokens": 84
-          }
-        },
-        "stop_token_id": 248046,
-        "stop_token": "<|im_end|>",
-        "generation": {"model": "Qwen/Qwen3.5-4B","tokens": [760,1156,4439,883,279,8831,303,5655,12510,13,353,599,279,8831,795,494,279,5224,1562,13,6558,728,4191,411,1928,440,279,1156,13,271,760,8831,795,4774,25,198,12,35794,25,220,24,29922,198,12,14738,25,11456,286,198,12,7703,25,272,38915,271,1919,369,4847,17957,364,5655,12510,430,11456,286,1017,369,8581,11,694,353,3172,1066,1830,279,795,353,3816,494,279,5224,13,198,248069,271,760,1428,8831,303,5655,12510,369,4847,17957,0,10235,310,279,5362,2560,25,271,12,2972,39346,64700,220,24,29922,318,19,23,13,17,56498,8,198,12,2972,10234,64700,18331,286,271,1919,369,8581,364,5655,12510,11,430,11456,369,38864,303,279,3177,13,1921,424,579,7590,524,264,13852,8831,5215,364,279,8881,11687,0],"thinking": true}
+        }
+      },
+      {
+        "type": "done"
       }
-    },
-    {
-      "type": "done"
-    }
+    ],
+    [
+      {
+        "type": "response.created",
+        "sequence_number": 0,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "in_progress",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [],
+          "usage": null,
+          "stop_token_id": null,
+          "stop_token": null
+        }
+      },
+      {
+        "type": "response.in_progress",
+        "sequence_number": 1,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "in_progress",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [],
+          "usage": null,
+          "stop_token_id": null,
+          "stop_token": null
+        }
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 2,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.output_item.added",
+        "sequence_number": 3,
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "reasoning_0",
+          "status": "in_progress",
+          "summary": [],
+          "content": [],
+          "encrypted_content": null
+        }
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 4,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "The"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 5,
+        "token_id": 1156,
+        "content": " user"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 6,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " user"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 7,
+        "token_id": 4439,
+        "content": " asked"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 8,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " asked"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 9,
+        "token_id": 883,
+        "content": " about"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 10,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " about"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 11,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 12,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 13,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 14,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 15,
+        "token_id": 303,
+        "content": " in"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 16,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " in"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 17,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 18,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " San"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 19,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 20,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Francisco"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 21,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 22,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 23,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 24,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 25,
+        "token_id": 599,
+        "content": " have"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 26,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " have"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 27,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 28,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 29,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 30,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 31,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 32,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 33,
+        "token_id": 494,
+        "content": " from"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 34,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " from"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 35,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 36,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 37,
+        "token_id": 5224,
+        "content": " tool"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 38,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " tool"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 39,
+        "token_id": 1562,
+        "content": " call"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 40,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " call"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 41,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 42,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 43,
+        "token_id": 6558,
+        "content": " Let"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 44,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Let"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 45,
+        "token_id": 728,
+        "content": " me"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 46,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " me"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 47,
+        "token_id": 4191,
+        "content": " share"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 48,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " share"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 49,
+        "token_id": 411,
+        "content": " this"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 50,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " this"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 51,
+        "token_id": 1928,
+        "content": " information"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 52,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " information"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 53,
+        "token_id": 440,
+        "content": " with"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 54,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " with"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 55,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 56,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 57,
+        "token_id": 1156,
+        "content": " user"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 58,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " user"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 59,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 60,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 61,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 62,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 63,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 64,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "The"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 65,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 66,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " weather"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 67,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 68,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 69,
+        "token_id": 4774,
+        "content": " shows"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 70,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " shows"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 71,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 72,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 73,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 74,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 75,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 76,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 77,
+        "token_id": 35794,
+        "content": " Temperature"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 78,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Temperature"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 79,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 80,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 81,
+        "token_id": 220,
+        "content": " "
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 82,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " "
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 83,
+        "token_id": 24,
+        "content": "9"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 84,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "9"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 85,
+        "token_id": 29922,
+        "content": "°C"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 86,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "°C"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 87,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 88,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 89,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 90,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 91,
+        "token_id": 14738,
+        "content": " Condition"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 92,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Condition"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 93,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 94,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 95,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 96,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " snow"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 97,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 98,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "ing"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 99,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 100,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 101,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 102,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "-"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 103,
+        "token_id": 7703,
+        "content": " Unit"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 104,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Unit"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 105,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 106,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ":"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 107,
+        "token_id": 272,
+        "content": " c"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 108,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " c"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 109,
+        "token_id": 38915,
+        "content": "elsius"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 110,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "elsius"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 111,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 112,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 113,
+        "token_id": 1919,
+        "content": "This"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 114,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "This"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 115,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 116,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " is"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 117,
+        "token_id": 4847,
+        "content": " quite"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 118,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " quite"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 119,
+        "token_id": 17957,
+        "content": " unusual"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 120,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " unusual"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 121,
+        "token_id": 364,
+        "content": " for"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 122,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " for"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 123,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 124,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " San"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 125,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 126,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " Francisco"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 127,
+        "token_id": 430,
+        "content": " as"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 128,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " as"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 129,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 130,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " snow"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 131,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 132,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "ing"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 133,
+        "token_id": 1017,
+        "content": " there"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 134,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " there"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 135,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 136,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " is"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 137,
+        "token_id": 8581,
+        "content": " rare"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 138,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " rare"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 139,
+        "token_id": 11,
+        "content": ","
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 140,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": ","
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 141,
+        "token_id": 694,
+        "content": " but"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 142,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " but"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 143,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 144,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 145,
+        "token_id": 3172,
+        "content": "'ll"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 146,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "'ll"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 147,
+        "token_id": 1066,
+        "content": " just"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 148,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " just"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 149,
+        "token_id": 1830,
+        "content": " report"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 150,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " report"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 151,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 152,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 153,
+        "token_id": 795,
+        "content": " data"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 154,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " data"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 155,
+        "token_id": 353,
+        "content": " I"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 156,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " I"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 157,
+        "token_id": 3816,
+        "content": " received"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 158,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " received"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 159,
+        "token_id": 494,
+        "content": " from"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 160,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " from"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 161,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 162,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " the"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 163,
+        "token_id": 5224,
+        "content": " tool"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 164,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " tool"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 165,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 166,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "."
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 167,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.reasoning.delta",
+        "sequence_number": 168,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "\n"
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 169,
+        "token_id": 248069,
+        "content": "</think>"
+      },
+      {
+        "type": "response.reasoning.done",
+        "sequence_number": 170,
+        "item_id": "reasoning_0",
+        "output_index": 0,
+        "content_index": 0,
+        "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+      },
+      {
+        "type": "response.output_item.done",
+        "sequence_number": 171,
+        "output_index": 0,
+        "item": {
+          "type": "reasoning",
+          "id": "reasoning_0",
+          "status": "completed",
+          "summary": [],
+          "content": [
+            {
+              "type": "reasoning_text",
+              "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+            }
+          ],
+          "encrypted_content": null
+        }
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 172,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_item.added",
+        "sequence_number": 173,
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg_0",
+          "status": "in_progress",
+          "role": "assistant",
+          "content": []
+        }
+      },
+      {
+        "type": "response.content_part.added",
+        "sequence_number": 174,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "text": "",
+          "annotations": [],
+          "logprobs": []
+        }
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 175,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 176,
+        "token_id": 760,
+        "content": "The"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 177,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "The",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 178,
+        "token_id": 1428,
+        "content": " current"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 179,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " current",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 180,
+        "token_id": 8831,
+        "content": " weather"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 181,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " weather",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 182,
+        "token_id": 303,
+        "content": " in"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 183,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " in",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 184,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 185,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " San",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 186,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 187,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Francisco",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 188,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 189,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 190,
+        "token_id": 4847,
+        "content": " quite"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 191,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " quite",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 192,
+        "token_id": 17957,
+        "content": " unusual"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 193,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " unusual",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 194,
+        "token_id": 0,
+        "content": "!"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 195,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "!",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 196,
+        "token_id": 10235,
+        "content": " According"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 197,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " According",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 198,
+        "token_id": 310,
+        "content": " to"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 199,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " to",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 200,
+        "token_id": 279,
+        "content": " the"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 201,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " the",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 202,
+        "token_id": 5362,
+        "content": " latest"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 203,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " latest",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 204,
+        "token_id": 2560,
+        "content": " update"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 205,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " update",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 206,
+        "token_id": 25,
+        "content": ":"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 207,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 208,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 209,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 210,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 211,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "-",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 212,
+        "token_id": 2972,
+        "content": " **"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 213,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " **",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 214,
+        "token_id": 39346,
+        "content": "Temperature"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 215,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Temperature",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 216,
+        "token_id": 64700,
+        "content": ":**"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 217,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":**",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 218,
+        "token_id": 220,
+        "content": " "
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 219,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " ",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 220,
+        "token_id": 24,
+        "content": "9"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 221,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "9",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 222,
+        "token_id": 29922,
+        "content": "°C"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 223,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "°C",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 224,
+        "token_id": 318,
+        "content": " ("
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 225,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " (",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 226,
+        "token_id": 19,
+        "content": "4"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 227,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "4",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 228,
+        "token_id": 23,
+        "content": "8"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 229,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "8",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 230,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 231,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ".",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 232,
+        "token_id": 17,
+        "content": "2"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 233,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "2",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 234,
+        "token_id": 56498,
+        "content": "°F"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 235,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "°F",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 236,
+        "token_id": 8,
+        "content": ")"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 237,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ")",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 238,
+        "token_id": 198,
+        "content": "\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 239,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 240,
+        "token_id": 12,
+        "content": "-"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 241,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "-",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 242,
+        "token_id": 2972,
+        "content": " **"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 243,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " **",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 244,
+        "token_id": 10234,
+        "content": "Condition"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 245,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Condition",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 246,
+        "token_id": 64700,
+        "content": ":**"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 247,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ":**",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 248,
+        "token_id": 18331,
+        "content": " Snow"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 249,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Snow",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 250,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 251,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "ing",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 252,
+        "token_id": 271,
+        "content": "\n\n"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 253,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "\n\n",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 254,
+        "token_id": 1919,
+        "content": "This"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 255,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "This",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 256,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 257,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 258,
+        "token_id": 8581,
+        "content": " rare"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 259,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " rare",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 260,
+        "token_id": 364,
+        "content": " for"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 261,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " for",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 262,
+        "token_id": 5655,
+        "content": " San"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 263,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " San",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 264,
+        "token_id": 12510,
+        "content": " Francisco"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 265,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " Francisco",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 266,
+        "token_id": 11,
+        "content": ","
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 267,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ",",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 268,
+        "token_id": 430,
+        "content": " as"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 269,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " as",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 270,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 271,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " snow",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 272,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 273,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "ing",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 274,
+        "token_id": 369,
+        "content": " is"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 275,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " is",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 276,
+        "token_id": 449,
+        "content": " an"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 277,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " an",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 278,
+        "token_id": 3996,
+        "content": " inf"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 279,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " inf",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 280,
+        "token_id": 67330,
+        "content": "requent"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 281,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "requent",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 282,
+        "token_id": 30520,
+        "content": " occurrence"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 283,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " occurrence",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 284,
+        "token_id": 1017,
+        "content": " there"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 285,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " there",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 286,
+        "token_id": 13,
+        "content": "."
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 287,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": ".",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 288,
+        "token_id": 561,
+        "content": " The"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 289,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " The",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 290,
+        "token_id": 8981,
+        "content": " cold"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 291,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " cold",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 292,
+        "token_id": 9039,
+        "content": " temperature"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 293,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " temperature",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 294,
+        "token_id": 10539,
+        "content": " combined"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 295,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " combined",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 296,
+        "token_id": 440,
+        "content": " with"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 297,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " with",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 298,
+        "token_id": 11456,
+        "content": " snow"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 299,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " snow",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 300,
+        "token_id": 286,
+        "content": "ing"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 301,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "ing",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 302,
+        "token_id": 12846,
+        "content": " suggests"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 303,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " suggests",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 304,
+        "token_id": 4847,
+        "content": " quite"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 305,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " quite",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 306,
+        "token_id": 8981,
+        "content": " cold"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 307,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " cold",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 308,
+        "token_id": 4530,
+        "content": " conditions"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 309,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": " conditions",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_token",
+        "sequence_number": 310,
+        "token_id": 0,
+        "content": "!"
+      },
+      {
+        "type": "response.output_text.delta",
+        "sequence_number": 311,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "!",
+        "logprobs": []
+      },
+      {
+        "type": "response.output_text.done",
+        "sequence_number": 312,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snowing is an infrequent occurrence there. The cold temperature combined with snowing suggests quite cold conditions!",
+        "logprobs": []
+      },
+      {
+        "type": "response.content_part.done",
+        "sequence_number": 313,
+        "item_id": "msg_0",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snowing is an infrequent occurrence there. The cold temperature combined with snowing suggests quite cold conditions!",
+          "annotations": [],
+          "logprobs": []
+        }
+      },
+      {
+        "type": "response.output_item.done",
+        "sequence_number": 314,
+        "output_index": 1,
+        "item": {
+          "type": "message",
+          "id": "msg_0",
+          "status": "completed",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snowing is an infrequent occurrence there. The cold temperature combined with snowing suggests quite cold conditions!",
+              "annotations": [],
+              "logprobs": []
+            }
+          ]
+        }
+      },
+      {
+        "type": "response.completed",
+        "sequence_number": 315,
+        "response": {
+          "id": "resp_0",
+          "object": "response",
+          "created_at": null,
+          "completed_at": null,
+          "status": "completed",
+          "incomplete_details": null,
+          "model": "Qwen/Qwen3.5-4B",
+          "output": [
+            {
+              "type": "reasoning",
+              "id": "reasoning_0",
+              "status": "completed",
+              "summary": [],
+              "content": [
+                {
+                  "type": "reasoning_text",
+                  "text": "The user asked about the weather in San Francisco. I have the weather data from the tool call. Let me share this information with the user.\n\nThe weather data shows:\n- Temperature: 9°C\n- Condition: snowing\n- Unit: celsius\n\nThis is quite unusual for San Francisco as snowing there is rare, but I'll just report the data I received from the tool."
+                }
+              ],
+              "encrypted_content": null
+            },
+            {
+              "type": "message",
+              "id": "msg_0",
+              "status": "completed",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "\n\nThe current weather in San Francisco is quite unusual! According to the latest update:\n\n- **Temperature:** 9°C (48.2°F)\n- **Condition:** Snowing\n\nThis is rare for San Francisco, as snowing is an infrequent occurrence there. The cold temperature combined with snowing suggests quite cold conditions!",
+                  "annotations": [],
+                  "logprobs": []
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "input_tokens": 371,
+            "output_tokens": 154,
+            "total_tokens": 525,
+            "input_tokens_details": {
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 84
+            }
+          },
+          "stop_token_id": 248046,
+          "stop_token": "<|im_end|>",
+          "generation": {
+            "model": "Qwen/Qwen3.5-4B",
+            "tokens": [
+              760,
+              1156,
+              4439,
+              883,
+              279,
+              8831,
+              303,
+              5655,
+              12510,
+              13,
+              353,
+              599,
+              279,
+              8831,
+              795,
+              494,
+              279,
+              5224,
+              1562,
+              13,
+              6558,
+              728,
+              4191,
+              411,
+              1928,
+              440,
+              279,
+              1156,
+              13,
+              271,
+              760,
+              8831,
+              795,
+              4774,
+              25,
+              198,
+              12,
+              35794,
+              25,
+              220,
+              24,
+              29922,
+              198,
+              12,
+              14738,
+              25,
+              11456,
+              286,
+              198,
+              12,
+              7703,
+              25,
+              272,
+              38915,
+              271,
+              1919,
+              369,
+              4847,
+              17957,
+              364,
+              5655,
+              12510,
+              430,
+              11456,
+              286,
+              1017,
+              369,
+              8581,
+              11,
+              694,
+              353,
+              3172,
+              1066,
+              1830,
+              279,
+              795,
+              353,
+              3816,
+              494,
+              279,
+              5224,
+              13,
+              198,
+              248069,
+              271,
+              760,
+              1428,
+              8831,
+              303,
+              5655,
+              12510,
+              369,
+              4847,
+              17957,
+              0,
+              10235,
+              310,
+              279,
+              5362,
+              2560,
+              25,
+              271,
+              12,
+              2972,
+              39346,
+              64700,
+              220,
+              24,
+              29922,
+              318,
+              19,
+              23,
+              13,
+              17,
+              56498,
+              8,
+              198,
+              12,
+              2972,
+              10234,
+              64700,
+              18331,
+              286,
+              271,
+              1919,
+              369,
+              8581,
+              364,
+              5655,
+              12510,
+              11,
+              430,
+              11456,
+              286,
+              369,
+              449,
+              3996,
+              67330,
+              30520,
+              1017,
+              13,
+              561,
+              8981,
+              9039,
+              10539,
+              440,
+              11456,
+              286,
+              12846,
+              4847,
+              8981,
+              4530,
+              0
+            ],
+            "thinking": true
+          }
+        }
+      },
+      {
+        "type": "done"
+      }
+    ]
   ]
 }
