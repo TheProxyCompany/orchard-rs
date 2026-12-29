@@ -145,6 +145,7 @@ fn determine_pantheon_profile(config: &serde_json::Value) -> Result<&str> {
         "qwen3_5" | "qwen3_5_text" | "qwen3_5_moe" => "qwen3_5",
         "qwen2" | "qwen" => "qwen2",
         "lfm2_moe" => "lfm2_5",
+        "deepseek_v41" | "deepseek_v41_text" => "deepseek_v41",
         other => other,
     })
 }
