@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,28 +12,25 @@ concurrency:
 jobs:
   build-and-test:
     # Buckshot preloads the full text/vision/media matrix concurrently. The
-    # 192 GB runner exhausted Metal memory; use the existing 512 GB runner.
-    runs-on: [self-hosted, terminal-1]
+    runs-on: [self-hosted, pie-ci]
     timeout-minutes: 30
     env:
-      PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-      PIE_REVISION: 59fd4a6447bc3d7741aecb40f1d2934b78dd2391
+      PATH: /Users/theproxycompany/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+      PIE_REVISION: 3ad53ddef4bb56a90365900f6e981e5595130eda
 
     steps:
-      - name: Require 512 GiB for the full matrix
-        run: |
-          set -euo pipefail
-          memory_bytes="$(sysctl -n hw.memsize)"
-          if [[ ! "$memory_bytes" =~ ^[0-9]+$ ]] || (( memory_bytes < 512 * 1024 * 1024 * 1024 )); then
-            echo "::error::Full Orchard matrix requires at least 512 GiB RAM; found $memory_bytes bytes"
-            exit 1
-          fi
-          echo "Physical RAM: $memory_bytes bytes"
+      - name: Get the App's token
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
 
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          token: ${{ secrets.GH_PAT }}
+          token: ${{ steps.app.outputs.token }}
           fetch-depth: 0
           submodules: true
 
@@ -50,6 +46,20 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
+
+      - name: Ensure Rust toolchain is on PATH
+        run: |
+          export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+          printf "%s\n" "$HOME/.cargo/bin" /opt/homebrew/bin >> "$GITHUB_PATH"
+          if ! command -v cargo >/dev/null 2>&1; then
+            if [ -x "/opt/homebrew/opt/rustup/bin/rustup" ]; then
+              export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+              echo "/opt/homebrew/opt/rustup/bin" >> "$GITHUB_PATH"
+            else
+              brew list rust >/dev/null 2>&1 && brew link --overwrite rust || brew install rust
+            fi
+          fi
+          cargo --version
 
       - name: Check formatting
         run: cargo fmt --check
@@ -68,7 +78,7 @@ jobs:
         with:
           repository: TheProxyCompany/proxy-inference-engine
           ref: ${{ env.PIE_REVISION }}
-          token: ${{ secrets.GH_PAT }}
+          token: ${{ steps.app.outputs.token }}
           path: .ci/proxy-inference-engine
           submodules: recursive
           persist-credentials: false
@@ -86,7 +96,7 @@ jobs:
           env -u ORCHARD_IPC_ROOT -u PROXY_GPU_LEASE -u PROXY_GPU_LEASE_HELD \
             ORCHARD_CACHE_ROOT="$orchard_test_root" RUST_BACKTRACE=1 \
             PIE_LOCAL_BUILD="$PWD/.ci/proxy-inference-engine/release" \
-            bash scripts/gpu_lease.sh cargo test --release --test buckshot -- --nocapture \
+            cargo test --release --test buckshot -- --nocapture \
             2>&1 | tee "$RUNNER_TEMP/orchard-rs-buckshot.log"
 
       - name: Upload Orchard failure logs

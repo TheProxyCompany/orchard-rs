@@ -14,11 +14,15 @@ pub enum Error {
     #[error("Invalid response from PIE")]
     InvalidResponse,
     #[error("NNG error: {0}")]
-    Nng(#[from] nng::Error),
+    Nng(#[from] crate::ipc::socket::SocketError),
     #[error("Request timeout")]
     Timeout,
     #[error("Channel closed")]
     ChannelClosed,
+    #[error("Request canceled")]
+    Cancelled,
+    #[error("Audio cancellation was not confirmed")]
+    CancellationUnconfirmed,
 
     // === Serialization Errors ===
     #[error("JSON error: {0}")]
@@ -71,8 +75,6 @@ pub enum Error {
     StartupFailed(String),
     #[error("Engine shutdown failed: {0}")]
     ShutdownFailed(String),
-    #[error("Engine already closed")]
-    EngineClosed,
 
     // === Fetch Errors ===
     #[error("HTTP error: {0}")]
@@ -83,8 +85,6 @@ pub enum Error {
     Integrity { expected: String, actual: String },
     #[error("Invalid manifest: {0}")]
     InvalidManifest(String),
-    #[error("No compatible binary for this platform")]
-    NoBinaryForPlatform,
     #[error("Extract error: {0}")]
     Extract(String),
 

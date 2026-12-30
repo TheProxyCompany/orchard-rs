@@ -5,16 +5,16 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use futures::future::join_all;
 use orchard::{
     FunctionCallOutputContent, ModalArtifact, OutputFunctionCall, OutputMessage, OutputReasoning,
-    OutputStatus, ReasoningConfig, ResponseInputItem, ResponseOutputItem, ResponsesInput,
-    ResponsesRequest, ResponsesResult,
+    OutputStatus, ReasoningConfig, ResponseEvent, ResponseInputItem, ResponseOutputItem,
+    ResponsesInput, ResponsesRequest, ResponsesResult,
 };
 use serde_json::{json, Value};
 
 use crate::fixture::{
-    fanout, get_fixture, Model, Thinking, FLUX2_MODEL_ID, GEMMA4_MODEL_ID, IDEOGRAM4_MODEL_ID,
-    MODELS, MOONDREAM_MODEL_ID, PARAKEET_MODEL_ID, QWEN3_ASR_0_6B_MODEL_ID,
-    QWEN3_ASR_1_7B_MODEL_ID, QWEN3_TTS_0_6B_MODEL_ID, QWEN3_TTS_1_7B_MODEL_ID,
-    QWEN_IMAGE_EDIT_MODEL_ID,
+    fanout, get_fixture, has_modal_model, has_model, Model, Thinking, FLUX2_MODEL_ID,
+    GEMMA4_MODEL_ID, IDEOGRAM4_MODEL_ID, MODELS, MOONDREAM_MODEL_ID, PARAKEET_MODEL_ID,
+    QWEN3_ASR_0_6B_MODEL_ID, QWEN3_ASR_1_7B_MODEL_ID, QWEN3_TTS_0_6B_MODEL_ID,
+    QWEN3_TTS_1_7B_MODEL_ID, QWEN_IMAGE_EDIT_MODEL_ID,
 };
 use crate::golden_io::{assert_or_record, drain_stream, reasoning_tokens, Turn};
 
@@ -318,10 +318,13 @@ fn generate_image_tool() -> Value {
 
 /// Backstop for a request that wedges (e.g. the engine hangs without dying);
 /// one stuck stream must not park the suite for hours. Fixture setup (engine
-/// start + model preload) stays outside this window.
-const STREAM_TIMEOUT: Duration = Duration::from_secs(600);
+/// start + model preload) stays outside this window. Sized from the joint
+/// buckshot with both clients on one engine, where a stream waited 1219s for
+/// its model to get room on 64 GiB and 822s on 128 GiB (root run 45025843400).
+const STREAM_TIMEOUT: Duration = Duration::from_secs(1800);
 
 async fn run_stream(model: Model, request: ResponsesRequest) -> Turn {
+    let total_token_limit = request.max_output_tokens;
     let fixture = get_fixture().await;
     tokio::time::timeout(STREAM_TIMEOUT, async {
         let result = fixture
@@ -343,6 +346,29 @@ async fn run_stream(model: Model, request: ResponsesRequest) -> Turn {
                 "responses stream failed mid-turn for {}: {error}",
                 model.template_type
             );
+        }
+        if let Some(limit) = total_token_limit {
+            for event in &turn.events {
+                if let ResponseEvent::ResponseCompleted(completed) = event {
+                    let usage = completed
+                        .response
+                        .usage
+                        .as_ref()
+                        .expect("missing token usage");
+                    let reasoning = usage
+                        .output_tokens_details
+                        .as_ref()
+                        .map_or(0, |details| details.reasoning_tokens);
+                    // Canonical output usage includes reasoning; the detail is a subset.
+                    let generated = u64::from(usage.output_tokens);
+                    assert!(u64::from(reasoning) <= generated);
+                    assert!(
+                        generated <= limit as u64,
+                        "{}: {generated} generated tokens (including reasoning) exceed {limit}",
+                        model.template_type
+                    );
+                }
+            }
         }
         turn
     })
@@ -916,6 +942,12 @@ async fn test_tool_result_grounding() {
 
 #[tokio::test]
 async fn test_image_tool_self_loop_and_blind_verifier() {
+    if !has_model(GEMMA4_MODEL_ID)
+        || !has_model(MOONDREAM_MODEL_ID)
+        || !has_modal_model(IDEOGRAM4_MODEL_ID)
+    {
+        return;
+    }
     const SYSTEM: &str = "You are a multimodal assistant with image-generation tools. Use the tool when the user asks you to create an image. After the tool result is returned, inspect the image and answer from the image.";
     const USER: &str = "Use generate_image to create a simple image of one red apple centered on a plain white background. After the tool returns, tell me what object is in the generated image.";
 
@@ -1099,6 +1131,12 @@ async fn test_image_tool_self_loop_and_blind_verifier() {
 
 #[tokio::test]
 async fn test_image_tool_self_loop_and_blind_verifier_flux() {
+    if !has_model(GEMMA4_MODEL_ID)
+        || !has_model(MOONDREAM_MODEL_ID)
+        || !has_modal_model(FLUX2_MODEL_ID)
+    {
+        return;
+    }
     const SYSTEM: &str = "You are a multimodal assistant with image-generation tools. Use the tool when the user asks you to create an image. After the tool result is returned, inspect the image and answer from the image.";
     const USER: &str = "Use generate_image to create a simple image of one red apple centered on a plain white background. After the tool returns, tell me what object is in the generated image.";
 
@@ -1290,6 +1328,13 @@ async fn test_image_tool_self_loop_and_blind_verifier_flux() {
 
 #[tokio::test]
 async fn test_image_edit_tool_blind_verifier() {
+    if !has_model(GEMMA4_MODEL_ID)
+        || !has_model(MOONDREAM_MODEL_ID)
+        || !has_modal_model(IDEOGRAM4_MODEL_ID)
+        || !has_modal_model(QWEN_IMAGE_EDIT_MODEL_ID)
+    {
+        return;
+    }
     const SYSTEM: &str = "You are a multimodal assistant with image-generation tools. Use the tool when the user asks you to create an image. After the tool result is returned, inspect the image and answer from the image.";
 
     let gemma = model_by_checkpoint(GEMMA4_MODEL_ID);
@@ -1470,6 +1515,13 @@ async fn test_image_edit_tool_blind_verifier() {
 
 #[tokio::test]
 async fn test_image_edit_tool_blind_verifier_flux() {
+    if !has_model(GEMMA4_MODEL_ID)
+        || !has_model(MOONDREAM_MODEL_ID)
+        || !has_modal_model(FLUX2_MODEL_ID)
+        || !has_modal_model(QWEN_IMAGE_EDIT_MODEL_ID)
+    {
+        return;
+    }
     const SYSTEM: &str = "You are a multimodal assistant with image-generation tools. Use the tool when the user asks you to create an image. After the tool result is returned, inspect the image and answer from the image.";
 
     let gemma = model_by_checkpoint(GEMMA4_MODEL_ID);
@@ -1695,6 +1747,11 @@ async fn run_audio_telephone_chain(tts_label: &str, tts_model_id: &str, phrase: 
 
 #[tokio::test]
 async fn test_audio_telephone_tts_to_speech_to_text() {
+    if !TTS_MODELS.iter().all(|(_, id)| has_modal_model(id))
+        || !STT_MODELS.iter().all(|(_, id)| has_modal_model(id))
+    {
+        return;
+    }
     // Every (TTS model, phrase) chain is independent, and within a chain the
     // three STT transcriptions share only the already-generated WAV: run all
     // twelve chains concurrently and fan each one out across the STT models.
@@ -1972,6 +2029,12 @@ async fn test_tool_chaining() {
         turn2_request.core_tools = tools.clone();
         turn2_request.tool_choice = Some(json!("required"));
         turn2_request.reasoning = reasoning.clone();
+        // The existing LFM2.5 recording uses 496 reasoning + 20 visible tokens.
+        // This case tests dependent tool calls, not truncation: explicitly allow
+        // that complete turn under the engine's reasoning-inclusive cap.
+        if model.template_type == "lfm2_5" {
+            turn2_request.max_output_tokens = Some(768);
+        }
         let turn2 = run_stream(model, turn2_request).await;
         assert_or_record(model.template_type, "tool_chaining", "turn2", &turn2.events);
 

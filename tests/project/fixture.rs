@@ -1,9 +1,9 @@
 #![allow(dead_code)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
-use std::time::{Duration, Instant};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
+use std::time::Instant;
 
 use ctor::dtor;
 use futures::future::try_join_all;
@@ -11,12 +11,7 @@ use orchard::{Client, InferenceEngine, ModelRegistry};
 
 #[dtor]
 fn cleanup_engine() {
-    // Only clean up an engine this test process actually used. If the fixture
-    // never initialized, no test touched an engine -- and without the
-    // fixture's namespace setup a shutdown here would target the machine's
-    // default engine namespace, killing an engine that belongs to someone
-    // else (e.g. Proxy.app's Grand Central engine).
-    if FIXTURE.get().is_some() {
+    if let Some(Ok(fixture)) = FIXTURE.get() {
         if let Some(start) = VOLLEY_START.get() {
             // Mirrors orchard-py's BUCKSHOT wall print: volley only, engine
             // setup and shutdown excluded, so the harnesses compare directly.
@@ -25,7 +20,12 @@ fn cleanup_engine() {
                 start.elapsed().as_secs_f64()
             );
         }
-        let _ = InferenceEngine::shutdown(Duration::from_secs(30));
+        fixture
+            .engine
+            .lock()
+            .expect("Engine lease lock poisoned")
+            .close()
+            .expect("Failed to release the test client's engine lease");
     }
 }
 
@@ -63,7 +63,7 @@ pub(crate) struct Model {
     pub(crate) tools: bool,
 }
 
-pub(crate) const MODELS: &[Model] = &[
+const ALL_DEFINED_MODELS: &[Model] = &[
     Model {
         template_type: "llama3",
         checkpoint: LLAMA_MODEL_ID,
@@ -136,20 +136,51 @@ pub(crate) const MODELS: &[Model] = &[
     },
 ];
 
-pub(crate) const TEXT_MODELS: &[&str] = &[
-    LLAMA_MODEL_ID,
-    GEMMA4_MODEL_ID,
-    QWEN_MODEL_ID,
-    MOONDREAM_MODEL_ID,
-    TRINITY_MODEL_ID,
-    LFM2_5_MODEL_ID,
-    OLMO_HYBRID_MODEL_ID,
-    NEMOTRON_H_MODEL_ID,
-    GRANITE_MODEL_ID,
-    GPT_OSS_MODEL_ID,
-];
-pub(crate) const VISION_MODELS: &[&str] = &[GEMMA4_MODEL_ID, MOONDREAM_MODEL_ID];
-pub(crate) const ALL_MODELS: &[&str] = TEXT_MODELS;
+pub(crate) static MODELS: LazyLock<Vec<Model>> = LazyLock::new(|| {
+    let raw = std::env::var("ORCHARD_TEST_MODELS").unwrap_or_default();
+    let requested: Vec<&str> = raw
+        .split(',')
+        .map(str::trim)
+        .filter(|token| !token.is_empty())
+        .collect();
+    if requested.is_empty() {
+        return ALL_DEFINED_MODELS.to_vec();
+    }
+    let selected: Vec<Model> = ALL_DEFINED_MODELS
+        .iter()
+        .copied()
+        .filter(|model| {
+            requested
+                .iter()
+                .any(|&token| token == model.template_type || token == model.checkpoint)
+        })
+        .collect();
+    let matched: HashSet<&str> = selected
+        .iter()
+        .flat_map(|model| [model.template_type, model.checkpoint])
+        .collect();
+    let unknown: Vec<&str> = requested
+        .iter()
+        .copied()
+        .filter(|token| !matched.contains(token))
+        .collect();
+    assert!(
+        unknown.is_empty() && !selected.is_empty(),
+        "Unsupported ORCHARD_TEST_MODELS={raw:?}; unknown={unknown:?}"
+    );
+    selected
+});
+
+pub(crate) static TEXT_MODELS: LazyLock<Vec<&'static str>> =
+    LazyLock::new(|| MODELS.iter().map(|model| model.checkpoint).collect());
+pub(crate) static VISION_MODELS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
+    MODELS
+        .iter()
+        .filter(|model| model.vision)
+        .map(|model| model.checkpoint)
+        .collect()
+});
+pub(crate) static ALL_MODELS: LazyLock<Vec<&'static str>> = LazyLock::new(|| TEXT_MODELS.clone());
 
 pub(crate) const IDEOGRAM4_MODEL_ID: &str = "ideogram-ai/ideogram-4-fp8";
 pub(crate) const FLUX2_MODEL_ID: &str = "black-forest-labs/FLUX.2-klein-4B";
@@ -160,22 +191,41 @@ pub(crate) const QWEN3_TTS_1_7B_MODEL_ID: &str = "Qwen/Qwen3-TTS-12Hz-1.7B-Custo
 pub(crate) const QWEN3_ASR_0_6B_MODEL_ID: &str = "Qwen/Qwen3-ASR-0.6B";
 pub(crate) const QWEN3_ASR_1_7B_MODEL_ID: &str = "Qwen/Qwen3-ASR-1.7B";
 
-/// Modal (diffusion/TTS/STT) checkpoints the golden suite exercises.
-/// Hydrated serially at fixture init when [`PRELOAD_MODAL_MODELS`] is set:
-/// activating them lazily mid-volley — while chat decode is in flight —
-/// spikes wired memory, and concurrent hydration of several at once is the
-/// documented engine killer (same constraint orchard-py's buckshot preload
-/// obeys). Serial, up-front, on an idle GPU.
-pub(crate) const MODAL_MODELS: &[&str] = &[
-    IDEOGRAM4_MODEL_ID,
-    FLUX2_MODEL_ID,
-    QWEN_IMAGE_EDIT_MODEL_ID,
+const IMAGE_MODAL_MODELS: &[&str] = &[IDEOGRAM4_MODEL_ID, FLUX2_MODEL_ID, QWEN_IMAGE_EDIT_MODEL_ID];
+const AUDIO_MODAL_MODELS: &[&str] = &[
     QWEN3_TTS_0_6B_MODEL_ID,
     QWEN3_TTS_1_7B_MODEL_ID,
     PARAKEET_MODEL_ID,
     QWEN3_ASR_0_6B_MODEL_ID,
     QWEN3_ASR_1_7B_MODEL_ID,
 ];
+
+/// Modal (diffusion/TTS/STT) checkpoints the golden suite exercises.
+/// Hydrated serially at fixture init when [`PRELOAD_MODAL_MODELS`] is set:
+/// activating them lazily mid-volley, while chat decode is in flight,
+/// spikes wired memory, and concurrent hydration of several at once is the
+/// documented engine killer (same constraint orchard-py's buckshot preload
+/// obeys). Serial, up-front, on an idle GPU.
+pub(crate) static MODAL_MODELS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
+    let raw = std::env::var("ORCHARD_TEST_PIPELINE_FAMILY").unwrap_or_default();
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "" => [IMAGE_MODAL_MODELS, AUDIO_MODAL_MODELS].concat(),
+        "audio" => AUDIO_MODAL_MODELS.to_vec(),
+        "image" => IMAGE_MODAL_MODELS.to_vec(),
+        "none" => Vec::new(),
+        other => panic!(
+            "Unsupported ORCHARD_TEST_PIPELINE_FAMILY={other:?}; expected audio, image, or none"
+        ),
+    }
+});
+
+pub(crate) fn has_model(checkpoint: &str) -> bool {
+    ALL_MODELS.contains(&checkpoint)
+}
+
+pub(crate) fn has_modal_model(checkpoint: &str) -> bool {
+    MODAL_MODELS.contains(&checkpoint)
+}
 
 /// Set from a `#[ctor]` in targets whose tests hit modal checkpoints
 /// (golden, buckshot) before any test runs; functional-only runs skip the
@@ -219,21 +269,16 @@ where
 
 pub(crate) struct TestFixture {
     _runtime: tokio::runtime::Runtime,
-    _engine: InferenceEngine,
+    engine: Mutex<InferenceEngine>,
     pub(crate) client: Client,
     pub(crate) registry: Arc<ModelRegistry>,
 }
 
-static FIXTURE: OnceLock<TestFixture> = OnceLock::new();
+static FIXTURE: OnceLock<Result<TestFixture, String>> = OnceLock::new();
 static VOLLEY_START: OnceLock<Instant> = OnceLock::new();
 
-/// Tests must never operate in the default engine namespace: that namespace
-/// belongs to whatever long-lived engine this machine runs (Proxy.app's
-/// Grand Central engine in production), and test-side engine shutdowns
-/// force-stop the namespace's engine. Unless the caller pinned a namespace
-/// explicitly (pie_cycle.sh exports ORCHARD_CACHE_ROOT), give this test
-/// process a private one before anything resolves engine paths or IPC
-/// endpoints from the environment.
+/// The cycle supplies a namespace shared by both clients. A standalone
+/// test process gets its own before any engine paths are resolved.
 pub(crate) fn ensure_test_namespace() {
     if std::env::var_os("ORCHARD_CACHE_ROOT").is_none() {
         // Keep the name short: the engine listens on a unix socket at
@@ -261,13 +306,6 @@ pub(crate) fn ensure_test_namespace() {
 fn init_fixture() -> TestFixture {
     ensure_test_namespace();
 
-    if let Err(e) = InferenceEngine::shutdown(Duration::from_secs(30)) {
-        panic!(
-            "Failed to stop existing engine before starting tests: {}",
-            e
-        );
-    }
-
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -278,6 +316,17 @@ fn init_fixture() -> TestFixture {
         let engine = InferenceEngine::new()
             .await
             .expect("Failed to start engine");
+        if let Some(expected_pid) = std::env::var_os("ORCHARD_TEST_ENGINE_PID") {
+            let namespace = std::env::var_os("ORCHARD_CACHE_ROOT").unwrap();
+            let actual_pid =
+                std::fs::read_to_string(std::path::Path::new(&namespace).join("engine.pid"))
+                    .expect("The cycle's engine PID file is missing");
+            assert_eq!(
+                actual_pid.trim(),
+                expected_pid.to_str().expect("Invalid engine PID"),
+                "The test client replaced the cycle's engine"
+            );
+        }
         let registry = Arc::new(ModelRegistry::new().unwrap());
         let client = Client::connect(Arc::clone(&registry))
             .await
@@ -291,7 +340,7 @@ fn init_fixture() -> TestFixture {
         .expect("Failed to preload test models");
 
         if PRELOAD_MODAL_MODELS.load(Ordering::Relaxed) {
-            for &model_id in MODAL_MODELS {
+            for &model_id in MODAL_MODELS.iter() {
                 registry
                     .ensure_loaded(model_id)
                     .await
@@ -308,16 +357,33 @@ fn init_fixture() -> TestFixture {
 
     TestFixture {
         _runtime: rt,
-        _engine: engine,
+        engine: Mutex::new(engine),
         client,
         registry,
     }
 }
 
 pub(crate) async fn get_fixture() -> &'static TestFixture {
-    tokio::task::spawn_blocking(|| FIXTURE.get_or_init(init_fixture))
-        .await
-        .expect("spawn_blocking failed")
+    let result = tokio::task::spawn_blocking(|| {
+        FIXTURE.get_or_init(|| {
+            std::panic::catch_unwind(init_fixture).map_err(|payload| {
+                if let Some(s) = payload.downcast_ref::<&str>() {
+                    (*s).to_string()
+                } else if let Some(s) = payload.downcast_ref::<String>() {
+                    s.clone()
+                } else {
+                    "init_fixture panicked with non-string payload".to_string()
+                }
+            })
+        })
+    })
+    .await
+    .expect("spawn_blocking failed");
+
+    match result {
+        Ok(fixture) => fixture,
+        Err(msg) => panic!("Fixture initialization failed: {msg}"),
+    }
 }
 
 pub(crate) fn make_message(role: &str, content: &str) -> HashMap<String, serde_json::Value> {
@@ -325,4 +391,22 @@ pub(crate) fn make_message(role: &str, content: &str) -> HashMap<String, serde_j
     msg.insert("role".to_string(), serde_json::json!(role));
     msg.insert("content".to_string(), serde_json::json!(content));
     msg
+}
+
+/// A semantic answer/tool test needs the room mandatory reasoning used to receive
+/// outside the output cap. Truncation tests keep their explicit small total caps.
+pub(crate) fn requires_reasoning(model_id: &str) -> bool {
+    ALL_DEFINED_MODELS
+        .iter()
+        .any(|model| model.checkpoint == model_id && model.thinking == Thinking::Required)
+}
+
+pub(crate) fn semantic_token_limit(model_id: &str, answer_tokens: i32) -> i32 {
+    assert!(answer_tokens > 0);
+    answer_tokens
+        + if requires_reasoning(model_id) {
+            8192
+        } else {
+            0
+        }
 }
