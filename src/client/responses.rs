@@ -1434,7 +1434,10 @@ fn process_state_event_for_output(
                     .to_string();
             }
         } else if let Some(value) = &event.value {
-            item.content = value_to_string(value);
+            let completed = value_to_string(value);
+            if item.item_type != "message" || completed.starts_with(&item.content) {
+                item.content = completed;
+            }
         }
     }
 }
@@ -1751,8 +1754,9 @@ fn process_state_event_for_streaming(
     }
 
     if event.event_type == "item_completed" {
-        let (item_id, accumulated_content, completed_item) = {
+        let (item_id, accumulated_content, missing_tail, completed_item) = {
             let item = stream_state.get_or_create_item(output_index, item_type, &identifier);
+            let mut missing_tail = None;
             if let Some(value) = &event.value {
                 if item_type == "tool_call" {
                     if let Some((function_name, arguments)) =
@@ -1762,7 +1766,17 @@ fn process_state_event_for_streaming(
                         item.accumulated_arguments = arguments;
                     }
                 } else {
-                    item.accumulated_content = value_to_string(value);
+                    let completed = value_to_string(value);
+                    if item_type == "message"
+                        && completed.starts_with(&item.accumulated_content)
+                        && completed.len() > item.accumulated_content.len()
+                    {
+                        missing_tail =
+                            Some(completed[item.accumulated_content.len()..].to_string());
+                        item.accumulated_content = completed;
+                    } else if item_type != "message" && !completed.is_empty() {
+                        item.accumulated_content = completed;
+                    }
                 }
             }
             if item_type == "reasoning" {
@@ -1775,11 +1789,23 @@ fn process_state_event_for_streaming(
             (
                 item.item_id.clone(),
                 item.accumulated_content.clone(),
+                missing_tail,
                 item.to_completed(),
             )
         };
 
         if item_type == "message" {
+            if let Some(delta) = missing_tail {
+                let sequence_number = stream_state.next_sequence_number();
+                events.push(ResponseEvent::OutputTextDelta(OutputTextDeltaEvent {
+                    sequence_number,
+                    item_id: item_id.clone(),
+                    output_index,
+                    content_index: 0,
+                    delta,
+                    logprobs: Vec::new(),
+                }));
+            }
             let sequence_number = stream_state.next_sequence_number();
             events.push(ResponseEvent::OutputTextDone(OutputTextDoneEvent {
                 sequence_number,
