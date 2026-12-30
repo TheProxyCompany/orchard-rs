@@ -876,3 +876,46 @@ impl std::fmt::Debug for ChatFormatter {
             .finish()
     }
 }
+
+#[test]
+fn deepseek_v41_transitions() {
+    let formatter = ChatFormatter::from_config(
+        Path::new("."),
+        serde_json::json!({"model_type":"deepseek_v41_text"}),
+    )
+    .unwrap();
+    let turns = serde_json::from_value::<Vec<HashMap<String, serde_json::Value>>>(
+        serde_json::json!([{"role":"user", "content":"abc"}]),
+    )
+    .unwrap();
+    for (thinking, suffix) in [(true, "<think>"), (false, "</think>")] {
+        let text = formatter
+            .apply_template(&turns, true, thinking, None, Some("xhigh"))
+            .unwrap();
+        assert!(
+            text.ends_with(&format!("<｜User｜>abc<｜Assistant｜>{suffix}")),
+            "{text}"
+        );
+    }
+    let tools = [
+        serde_json::json!({"type":"function","function":{"name":"ping","parameters":{"type":"object"}}}),
+    ];
+    let prompt = formatter
+        .apply_template_with_tools(&turns, true, false, None, None, Some(&tools))
+        .unwrap();
+    assert!(prompt.contains("ping"));
+    let results =
+        serde_json::from_value::<Vec<HashMap<String, serde_json::Value>>>(serde_json::json!([
+            {"role":"user", "content":"abc"},
+            {"role":"assistant", "content":"", "tool_calls":[
+                {"id":"a","function":{"name":"ping","arguments":{}}},
+                {"id":"b","function":{"name":"ping","arguments":{}}}]},
+            {"role":"tool", "tool_call_id":"b", "content":"second_result"},
+            {"role":"tool", "tool_call_id":"a", "content":"first_result"}
+        ]))
+        .unwrap();
+    let ordered = formatter
+        .apply_template(&results, true, false, None, None)
+        .unwrap();
+    assert!(ordered.find("first_result").unwrap() < ordered.find("second_result").unwrap());
+}
