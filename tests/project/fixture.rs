@@ -63,7 +63,7 @@ pub(crate) struct Model {
     pub(crate) tools: bool,
 }
 
-const ALL_DEFINED_MODELS: &[Model] = &[
+const RESIDENT_MODELS: &[Model] = &[
     Model {
         template_type: "llama3",
         checkpoint: LLAMA_MODEL_ID,
@@ -136,6 +136,22 @@ const ALL_DEFINED_MODELS: &[Model] = &[
     },
 ];
 
+static ERGO_MODEL_ID: LazyLock<String> = LazyLock::new(|| {
+    std::env::var("ORCHARD_ERGO_MODEL_ID").unwrap_or_else(|_| "Amazon-FMR/Ergo".into())
+});
+
+static ALL_DEFINED_MODELS: LazyLock<Vec<Model>> = LazyLock::new(|| {
+    let mut models = RESIDENT_MODELS.to_vec();
+    models.push(Model {
+        template_type: "ergo",
+        checkpoint: &ERGO_MODEL_ID,
+        thinking: Thinking::On,
+        vision: false,
+        tools: true,
+    });
+    models
+});
+
 pub(crate) static MODELS: LazyLock<Vec<Model>> = LazyLock::new(|| {
     let raw = std::env::var("ORCHARD_TEST_MODELS").unwrap_or_default();
     let requested: Vec<&str> = raw
@@ -144,7 +160,7 @@ pub(crate) static MODELS: LazyLock<Vec<Model>> = LazyLock::new(|| {
         .filter(|token| !token.is_empty())
         .collect();
     if requested.is_empty() {
-        return ALL_DEFINED_MODELS.to_vec();
+        return RESIDENT_MODELS.to_vec();
     }
     let selected: Vec<Model> = ALL_DEFINED_MODELS
         .iter()

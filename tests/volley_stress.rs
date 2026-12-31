@@ -76,6 +76,17 @@ const BASE_PROMPTS: [&str; 12] = [
 /// strings; neither is a substring of the other.
 const MARKER_FAMILIES: &[(&str, &[&str])] = &[
     (
+        "ergo",
+        &[
+            "<ctrl0>",
+            "<ctrl1>",
+            "<ctrl2>",
+            "<ctrl3>",
+            "<ctrl4>",
+            "<ctrl100>",
+        ],
+    ),
+    (
         "llama3",
         &[
             "<|start_header_id|>",
@@ -102,6 +113,7 @@ const MARKER_FAMILIES: &[(&str, &[&str])] = &[
 
 fn marker_family(template_type: &str) -> &'static str {
     match template_type {
+        "ergo" => "ergo",
         "qwen3_5" | "afmoe" | "lfm2_5" | "olmo_hybrid" | "nemotron_h" => "chatml",
         "llama3" => "llama3",
         "gemma4" => "gemma4",
