@@ -262,11 +262,12 @@ client behavior:
 - [Orchard Python](https://github.com/TheProxyCompany/orchard-py)
 - [Official Orchard docs](https://docs.theproxycompany.com/orchard/)
 - [Pantheon](https://github.com/TheProxyCompany/Pantheon)
-- [Proxy Inference Engine](https://github.com/TheProxyCompany/proxy-inference-engine)
 
 ## License
 
-Apache-2.0
+The Rust client (`orchard-rs`) is licensed under Apache-2.0. See [LICENSE](LICENSE).
+
+The Proxy Inference Engine is distributed as a prebuilt binary whose source is not public.
 
 ## Native voice and speaker streams
 
