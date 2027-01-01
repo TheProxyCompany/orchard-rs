@@ -30,8 +30,10 @@ jobs:
       - name: Bump version
         id: version
         run: |
-          # Read current version from Cargo.toml
-          CURRENT=$(grep '^version' Cargo.toml | head -1 | sed 's/version = "\(.*\)"/\1/')
+          # The last release is the newest tag (the release step below makes one
+          # per publish). main only takes pull requests, so the bump is written
+          # into this checkout for cargo publish and never committed.
+          CURRENT=$(git tag --list '20*' --sort=-v:refname | head -1)
 
           # Parse calver: YYYY.MM.PATCH
           YEAR=$(echo $CURRENT | cut -d. -f1)
@@ -92,6 +94,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
           name: v${{ steps.version.outputs.version }}
           generate_release_notes: true
         env:
