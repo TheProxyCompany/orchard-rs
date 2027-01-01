@@ -1736,103 +1736,75 @@ fn value_to_text(value: &Value) -> String {
     }
 }
 
-/// The message text of one reply: the spans alone when the engine completes its text
-/// stream (`ModelInfo::releases_held_text`), otherwise read as it was before that existed.
+/// Released spans exclude held stop text. Older engines can carry the last
+/// span's missing tail in the sampled token, before the item completes.
 fn aggregate_message_text(deltas: &[ClientDelta], released_text: bool) -> String {
-    if released_text {
-        message_text_from_spans(deltas)
-    } else {
-        message_text_from_content_and_spans(deltas)
-    }
-}
-
-/// `content` wherever a delta has no events of another item, the spans elsewhere:
-/// the assembly for an engine without `released_text`, where only `content` has
-/// the text that was still held when the reply was cut off.
-fn message_text_from_content_and_spans(deltas: &[ClientDelta]) -> String {
-    let mut text = String::new();
-    let mut completed_value = None;
-
+    let mut pending_raw = String::new();
+    let mut saw_state_events = false;
+    let mut last_message_slot: Option<usize> = None;
+    let mut chunks: Vec<String> = Vec::new();
+    let mut slots = HashMap::new();
     for delta in deltas {
         if delta.state_events.is_empty() {
-            if let Some(content) = &delta.content {
-                text.push_str(content);
+            if let Some(raw) = &delta.content {
+                match (released_text, last_message_slot) {
+                    (false, Some(slot)) => chunks[slot].push_str(raw),
+                    (true, _) if saw_state_events => (),
+                    _ => pending_raw.push_str(raw),
+                }
             }
             continue;
         }
-
-        let has_non_message_event = delta
-            .state_events
-            .iter()
-            .any(|event| event.item_type != "message");
-        let message_content = delta
-            .state_events
-            .iter()
-            .filter(|event| event.item_type == "message" && event.event_type == "content_delta")
-            .map(|event| event.delta.as_str())
-            .collect::<String>();
-        let raw_content = delta
-            .content
-            .as_deref()
-            .filter(|content| !content.is_empty());
-        let delta_content = if has_non_message_event {
-            message_content.as_str()
-        } else {
-            raw_content.unwrap_or(message_content.as_str())
-        };
-
+        saw_state_events = true;
+        let mut spans = String::new();
+        let mut last_span = None;
+        let mut completions = Vec::new();
+        let mut use_raw = !released_text;
         for event in &delta.state_events {
-            if event.item_type == "message"
-                && event.event_type == "item_completed"
-                && event.value.is_some()
-                && text.is_empty()
-                && delta_content.is_empty()
-            {
-                completed_value = event.value.as_ref().map(value_to_text);
+            if event.item_type != "message" {
+                use_raw = false;
+                continue;
+            }
+            let identifier = if event.identifier.is_empty() {
+                "message"
+            } else {
+                event.identifier.as_str()
+            };
+            let slot = *slots
+                .entry((event.output_index, identifier))
+                .or_insert_with(|| {
+                    chunks.push(String::new());
+                    chunks.len() - 1
+                });
+            last_message_slot = Some(slot);
+            if event.event_type == "content_delta" && !event.delta.is_empty() {
+                chunks[slot].push_str(&event.delta);
+                if use_raw {
+                    spans.push_str(&event.delta);
+                    last_span = Some(slot);
+                }
+            } else if event.event_type == "item_completed" {
+                if let Some(value) = &event.value {
+                    completions.push((slot, value_to_text(value)));
+                }
             }
         }
-
-        if !delta_content.is_empty() {
-            text.push_str(delta_content);
+        if let (true, Some(slot), Some(raw)) = (use_raw, last_span, &delta.content) {
+            if let Some(tail) = raw.strip_prefix(&spans) {
+                chunks[slot].push_str(tail);
+            }
+        }
+        for (slot, completed) in completions {
+            if completed.starts_with(&chunks[slot]) {
+                chunks[slot] = completed;
+            }
         }
     }
-
-    if !text.is_empty() {
-        return text;
+    if !saw_state_events || (!released_text && slots.is_empty()) {
+        pending_raw
+    } else {
+        chunks.concat()
     }
-    completed_value.unwrap_or_default()
-}
-
-/// A reply that carries state events is its message spans: `content` next to
-/// them says held text twice (" the E" beside the span " the ", then the
-/// released "E") and spells the stop sequence and the markers of a tool call.
-/// Only a reply without any state event is read from `content`.
-fn message_text_from_spans(deltas: &[ClientDelta]) -> String {
-    if deltas.iter().all(|delta| delta.state_events.is_empty()) {
-        return deltas
-            .iter()
-            .filter_map(|delta| delta.content.as_deref())
-            .collect();
-    }
-
-    let mut text = String::new();
-    let mut completed_value = None;
-    let message_events = deltas
-        .iter()
-        .flat_map(|delta| &delta.state_events)
-        .filter(|event| event.item_type == "message");
-    for event in message_events {
-        if event.event_type == "content_delta" {
-            text.push_str(&event.delta);
-        } else if event.event_type == "item_completed" && event.value.is_some() {
-            completed_value = event.value.as_ref();
-        }
-    }
-
-    if !text.is_empty() {
-        return text;
-    }
-    completed_value.map(value_to_text).unwrap_or_default()
 }
 
 fn aggregate_structured_items(deltas: &[ClientDelta]) -> (Vec<String>, Vec<ClientToolCall>) {
