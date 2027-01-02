@@ -11,12 +11,13 @@ concurrency:
 
 jobs:
   build-and-test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     # Buckshot preloads the full text/vision/media matrix concurrently. The
     runs-on: [self-hosted, pie-ci]
     timeout-minutes: 30
     env:
       PATH: /Users/theproxycompany/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-      PIE_REVISION: 9290aa33ee6cc560ed762f10af5426b2126d830c
+      PIE_REVISION: 56a55b5f0e30626640de54955a21bcf755da9e8a
 
     steps:
       - name: Get the App's token
