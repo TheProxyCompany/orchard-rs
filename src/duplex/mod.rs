@@ -3,6 +3,7 @@
 //! belong to PIE. This module only validates PCM and manages bounded IPC queues.
 
 mod model;
+mod pcm;
 pub(crate) use model::engine_source;
 pub use model::{
     architecture, is_moshi_model, Checkpoint, DuplexArchitecture, DEFAULT_MODEL, RAG_MODEL,
@@ -521,31 +522,7 @@ fn decode_event(delta: &ResponseDelta) -> Result<Option<DuplexEvent>> {
     }
     .into();
     if suffix == "audio" {
-        let encoded = delta
-            .modal_bytes_b64
-            .as_deref()
-            .ok_or_else(|| Error::Other("Duplex audio has no PCM payload".into()))?;
-        if encoded.len() > FRAME_SAMPLES * 8 {
-            return Err(Error::Other(
-                "Duplex PCM payload exceeds its frame bound".into(),
-            ));
-        }
-        let bytes = STANDARD
-            .decode(encoded)
-            .map_err(|error| Error::Other(format!("Invalid duplex PCM: {error}")))?;
-        if bytes.len() != FRAME_SAMPLES * 4 {
-            return Err(Error::Other(
-                "PIE duplex PCM frame must contain 1920 float32 samples".into(),
-            ));
-        }
-        let pcm = bytes
-            .chunks_exact(4)
-            .map(|chunk| f32::from_le_bytes(chunk.try_into().expect("four bytes")))
-            .collect::<Vec<_>>();
-        if pcm.iter().any(|sample| !sample.is_finite()) {
-            return Err(Error::Other("PIE duplex PCM is not finite".into()));
-        }
-        value["pcm"] = json!(pcm);
+        value["pcm"] = json!(pcm::decode_frame(delta.modal_bytes_b64.as_deref())?);
     }
     if suffix == "text" {
         value["text"] = delta.content.clone().unwrap_or_default().into();

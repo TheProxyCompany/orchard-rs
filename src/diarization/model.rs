@@ -67,18 +67,13 @@ pub(crate) async fn engine_source(
         if direct.is_file() {
             direct
         } else {
-            let api = hf_hub::api::tokio::ApiBuilder::from_env()
-                .with_progress(false)
-                .build()
-                .map_err(|error| Error::HfApiInit(error.to_string()))?;
-            api.repo(Repo::with_revision(
-                model_id.into(),
-                RepoType::Model,
-                profile.revision.clone(),
-            ))
-            .get(&profile.model_file)
-            .await
-            .map_err(|error| Error::DownloadFailed(model_id.into(), error.to_string()))?
+            crate::model::hf::HfHubClient::from_env()?
+                .get_file(
+                    Repo::with_revision(model_id.into(), RepoType::Model, profile.revision.clone()),
+                    model_id,
+                    &profile.model_file,
+                )
+                .await?
         }
     };
     // Keep the logical .gguf path when an HF snapshot points at an extensionless blob.

@@ -128,7 +128,7 @@ async fn retained_audio_handles_allow_rollover_only_after_terminal_close() {
                     .unwrap()
                 {
                     DiarizationEvent::Update { probabilities, .. } => frames += probabilities.len(),
-                    DiarizationEvent::Closed { .. } => break,
+                    DiarizationEvent::Closed => break,
                     DiarizationEvent::Error { message } => panic!("{message}"),
                     _ => {}
                 }
