@@ -2,11 +2,14 @@
 //!
 //! Uses NNG sockets with a dedicated listener thread for response handling.
 
+mod listener;
 use crate::engine::lifecycle::{current_engine_pid_file, ActiveWorkGuard, EnginePaths};
 use crate::engine::multiprocess::{pid_is_alive, read_pid_file};
 use crate::error::{Error, Result};
 use crate::ipc::endpoints::{management_url, request_url, response_url, EVENT_TOPIC_PREFIX};
-use crate::ipc::serialization::{build_batch_request_payload, PromptPayload, RequestType};
+use crate::ipc::serialization::{
+    build_batch_request_payload_with_transport, PromptPayload, RequestType,
+};
 
 use crate::ipc::socket::{Protocol, Socket, SocketError};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
@@ -163,13 +166,12 @@ pub struct ResponseDelta {
 /// All socket operations are thread-safe via internal locks.
 pub struct IPCClient {
     request_socket: Option<Socket>,
-    response_socket: Option<Socket>,
     /// Management socket wrapped in Arc<Mutex> for async access via spawn_blocking
     management_socket: Arc<Mutex<Option<Socket>>>,
     response_channel_id: u64,
     request_id_counter: AtomicU64,
     active_requests: Arc<Mutex<HashMap<u64, ActiveRequest>>>,
-    listener_handle: Option<JoinHandle<()>>,
+    listeners: Vec<JoinHandle<()>>,
     should_stop: Arc<AtomicBool>,
     /// Set by the listener when the engine process dies or the response
     /// socket is gone for good; send paths fail fast instead of hanging.
@@ -190,12 +192,11 @@ impl IPCClient {
     pub fn new() -> Self {
         Self {
             request_socket: None,
-            response_socket: None,
             management_socket: Arc::new(Mutex::new(None)),
             response_channel_id: rand_u64(),
             request_id_counter: AtomicU64::new(0),
             active_requests: Arc::new(Mutex::new(HashMap::new())),
-            listener_handle: None,
+            listeners: Vec::new(),
             should_stop: Arc::new(AtomicBool::new(false)),
             engine_dead: Arc::new(AtomicBool::new(false)),
             engine_pid_file: None,
@@ -267,7 +268,12 @@ impl IPCClient {
         response_socket.subscribe(EVENT_TOPIC_PREFIX)?;
 
         response_socket.dial(&response_url())?;
-        self.response_socket = Some(response_socket);
+        let pull = Socket::new(Protocol::Pull0)?;
+        pull.set_receive_buffer(RESPONSE_SOCKET_BUFFER_MESSAGES)?;
+        pull.set_receive_max_size(0)?;
+        pull.listen(&crate::ipc::endpoints::pull_response_url(
+            self.response_channel_id,
+        ))?;
 
         // Create management socket (REQ)
         let management_socket = Socket::new(Protocol::Req0)?;
@@ -285,7 +291,12 @@ impl IPCClient {
         self.engine_dead.store(false, Ordering::SeqCst);
         self.connected_pid = read_pid_file(&engine_pid_file);
         self.engine_pid_file = Some(engine_pid_file.clone());
-        self.start_listener(engine_pid_file);
+        for socket in [response_socket, pull] {
+            if let Err(error) = self.start_listener(socket, engine_pid_file.clone()) {
+                self.disconnect();
+                return Err(error);
+            }
+        }
 
         Ok(())
     }
@@ -316,12 +327,11 @@ impl IPCClient {
             }
         }
 
-        if let Some(handle) = self.listener_handle.take() {
+        for handle in self.listeners.drain(..) {
             let _ = handle.join();
         }
 
         self.request_socket = None;
-        self.response_socket = None;
         {
             let mut mgmt = self
                 .management_socket
@@ -378,13 +388,14 @@ impl IPCClient {
             "Serializing and sending IPC batch request"
         );
 
-        let payload = build_batch_request_payload(
+        let payload = build_batch_request_payload_with_transport(
             request_id,
             model_id,
             model_path,
             request_type,
             self.response_channel_id,
             prompts,
+            Some("pull_v1"),
         )?;
         tracing::debug!(
             request_id,
@@ -700,8 +711,8 @@ impl IPCClient {
     }
 
     /// Start the response listener thread.
-    fn start_listener(&mut self, engine_pid_file: PathBuf) {
-        let response_socket = self.response_socket.take();
+    fn start_listener(&mut self, socket: Socket, engine_pid_file: PathBuf) -> Result<()> {
+        socket.set_receive_timeout(RESPONSE_RECV_TIMEOUT)?;
         let active_requests = Arc::clone(&self.active_requests);
         let should_stop = Arc::clone(&self.should_stop);
         let engine_dead = Arc::clone(&self.engine_dead);
@@ -711,23 +722,18 @@ impl IPCClient {
         let handle = thread::Builder::new()
             .name("orchard-ipc-listener".to_string())
             .spawn(move || {
-                if let Some(socket) = response_socket {
-                    run_response_listener(
-                        socket,
-                        active_requests,
-                        should_stop,
-                        engine_dead,
-                        response_channel_id,
-                        engine_pid_file,
-                        event_callback,
-                    );
-                }
-            });
-
-        match handle {
-            Ok(h) => self.listener_handle = Some(h),
-            Err(e) => tracing::error!("Failed to spawn IPC listener thread: {}", e),
-        }
+                listener::run_response_listener(
+                    socket,
+                    active_requests,
+                    should_stop,
+                    engine_dead,
+                    response_channel_id,
+                    engine_pid_file,
+                    event_callback,
+                );
+            })?;
+        self.listeners.push(handle);
+        Ok(())
     }
 }
 
@@ -830,169 +836,6 @@ fn blocking_management_exchange(
 }
 
 /// Response listener - runs on dedicated thread for minimal latency.
-fn run_response_listener(
-    socket: Socket,
-    active_requests: Arc<Mutex<HashMap<u64, ActiveRequest>>>,
-    should_stop: Arc<AtomicBool>,
-    engine_dead: Arc<AtomicBool>,
-    response_channel_id: u64,
-    engine_pid_file: PathBuf,
-    event_callback: Option<EventCallback>,
-) {
-    let response_topic = format!("resp:{:x}:", response_channel_id);
-    let response_topic_bytes = response_topic.as_bytes();
-
-    // Set receive timeout for responsive polling (10ms for better latency)
-    let _ = socket.set_receive_timeout(RESPONSE_RECV_TIMEOUT);
-    let mut last_engine_check = Instant::now();
-    let mut death_reason: Option<String> = None;
-
-    while !should_stop.load(Ordering::SeqCst) {
-        match socket.receive() {
-            Ok(msg) => {
-                let data = msg.as_slice();
-
-                // Check if it's a response for us
-                if data.starts_with(response_topic_bytes) {
-                    let json_data = &data[response_topic_bytes.len()..];
-
-                    if let Ok(delta) = serde_json::from_slice::<ResponseDelta>(json_data) {
-                        let request_id = delta.request_id;
-                        let is_final = delta.is_final_delta;
-
-                        let mut requests =
-                            active_requests.lock().unwrap_or_else(|e| e.into_inner());
-                        if let Some(entry) = requests.get_mut(&request_id) {
-                            let _ = entry.sender.send(delta);
-                            if is_final {
-                                entry.remaining_finals -= 1;
-                                if entry.remaining_finals == 0 {
-                                    requests.remove(&request_id);
-                                }
-                            }
-                        }
-                    } else {
-                        tracing::warn!(
-                            response_channel_id,
-                            payload_bytes = json_data.len(),
-                            "Failed to deserialize IPC response payload"
-                        );
-                    }
-                }
-                // Check if it's an engine event
-                else if data.starts_with(EVENT_TOPIC_PREFIX) {
-                    handle_engine_event(data, &event_callback);
-                }
-            }
-            Err(SocketError::TIMED_OUT) => {
-                if last_engine_check.elapsed() >= ENGINE_LIVENESS_POLL_INTERVAL {
-                    last_engine_check = Instant::now();
-                    if !engine_process_is_alive(&engine_pid_file) {
-                        tracing::error!(
-                            pid_file = %engine_pid_file.display(),
-                            "PIE is no longer alive; shutting down IPC listener"
-                        );
-                        death_reason = Some("Engine process died".to_string());
-                        should_stop.store(true, Ordering::SeqCst);
-                        break;
-                    }
-                }
-                continue;
-            }
-            Err(error) => {
-                if should_stop.load(Ordering::SeqCst) {
-                    break;
-                }
-                if !engine_process_is_alive(&engine_pid_file) {
-                    tracing::error!(
-                        pid_file = %engine_pid_file.display(),
-                        error = %error,
-                        "PIE is no longer alive; shutting down IPC listener"
-                    );
-                    death_reason = Some(format!("Engine process died ({})", error));
-                    should_stop.store(true, Ordering::SeqCst);
-                    break;
-                }
-            }
-        }
-    }
-
-    // Shutdown: fail every pending request so no caller waits on a reply that
-    // will never come, and close the door on new registrations.
-    tracing::info!("IPC listener shutting down");
-    let reason = death_reason.unwrap_or_else(|| "Engine process disconnected.".to_string());
-    {
-        let mut requests = active_requests.lock().unwrap_or_else(|e| e.into_inner());
-        // Under the same lock send_batch_request checks, so no request can
-        // slip in after this drain.
-        engine_dead.store(true, Ordering::SeqCst);
-
-        if !requests.is_empty() {
-            tracing::warn!(
-                "IPC listener exiting with {} active requests; failing them.",
-                requests.len()
-            );
-
-            for (request_id, entry) in requests.iter() {
-                let error_delta = ResponseDelta {
-                    request_id: *request_id,
-                    is_final_delta: true,
-                    finish_reason: Some("error".to_string()),
-                    content: Some(reason.clone()),
-                    error: Some(reason.clone()),
-                    ..Default::default()
-                };
-                let _ = entry.sender.send(error_delta);
-            }
-            requests.clear();
-        }
-    }
-
-    // Engine-side model activations can never complete now; let the registry
-    // fail its waiters instead of leaving them parked forever.
-    if let Some(callback) = &event_callback {
-        callback("engine_died", &serde_json::json!({ "error": reason }));
-    }
-}
-
-/// Handle an engine event (telemetry, model_loaded, etc.)
-fn handle_engine_event(data: &[u8], event_callback: &Option<EventCallback>) {
-    // Event format: __PIE_EVENT__:<event_name>\x00<json_body>
-    let parts: Vec<&[u8]> = data.splitn(2, |&b| b == 0).collect();
-    if parts.len() != 2 {
-        tracing::warn!("Received malformed event message");
-        return;
-    }
-
-    let (topic_part, json_body) = (parts[0], parts[1]);
-
-    // Extract event name from topic: "__PIE_EVENT__:<event_name>"
-    let event_name = if topic_part.len() > EVENT_TOPIC_PREFIX.len() {
-        String::from_utf8_lossy(&topic_part[EVENT_TOPIC_PREFIX.len()..]).to_string()
-    } else {
-        tracing::warn!("Event message has empty event name");
-        return;
-    };
-
-    // Parse JSON payload
-    let payload: Value = match serde_json::from_slice(json_body) {
-        Ok(v) => v,
-        Err(e) => {
-            tracing::error!("Failed to parse engine event payload: {}", e);
-            return;
-        }
-    };
-
-    if event_name != "telemetry" {
-        tracing::debug!("Received engine event: {}", event_name);
-    }
-
-    // Dispatch to callback if registered
-    if let Some(callback) = event_callback {
-        callback(&event_name, &payload);
-    }
-}
-
 /// Generate a unique response channel ID.
 /// Format: (PID << 32) | random_32_bits
 fn rand_u64() -> u64 {
