@@ -1,5 +1,6 @@
 //! Model management for Orchard.
 
+pub mod hf;
 pub mod registry;
 pub mod resolver;
 

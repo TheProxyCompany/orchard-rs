@@ -3,11 +3,11 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use hf_hub::api::tokio::{Api, ApiBuilder};
 use hf_hub::{Cache, Repo, RepoType};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::model::hf::HfHubClient;
 
 /// Result of resolving a model identifier.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -24,7 +24,7 @@ pub struct ResolvedModel {
 /// Resolves model identifiers to local filesystem paths.
 pub struct ModelResolver {
     resolved_cache: HashMap<String, ResolvedModel>,
-    hf_api: Api,
+    hf_client: HfHubClient,
     hf_cache: Cache,
 }
 
@@ -44,9 +44,7 @@ impl ModelResolver {
         let hf_cache = Cache::from_env();
         Ok(Self {
             resolved_cache: HashMap::new(),
-            hf_api: ApiBuilder::from_env()
-                .build()
-                .map_err(|e| Error::HfApiInit(e.to_string()))?,
+            hf_client: HfHubClient::from_env()?,
             hf_cache,
         })
     }
@@ -146,44 +144,33 @@ impl ModelResolver {
     }
 
     fn resolve_cached_hf_snapshot_root(&self, repo_id: &str) -> Result<Option<PathBuf>> {
-        let repo = self.hf_cache.model(repo_id.to_string());
-        let root_file = repo
-            .get("config.json")
-            .or_else(|| repo.get("model_index.json"));
-        let Some(root_file) = root_file else {
-            return Ok(None);
-        };
-        let Some(root) = root_file.parent().map(Path::to_path_buf) else {
-            return Ok(None);
-        };
-
-        if Self::is_hf_snapshot_complete(&root)? {
-            Ok(Some(root))
-        } else {
-            Ok(None)
-        }
+        Ok(
+            super::hf::cached_snapshot(&self.hf_cache, repo_id)?.filter(|root| {
+                root.join("config.json").is_file() || root.join("model_index.json").is_file()
+            }),
+        )
     }
 
     async fn resolve_remote_hf_snapshot_root(&self, repo_id: &str) -> Result<PathBuf> {
-        let repo = self.hf_api.model(repo_id.to_string());
-        let mut repo_info: HubRepoInfo = repo
-            .info_request()
-            .query(&[("blobs", "true")])
-            .send()
-            .await
-            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e.to_string()))?
-            .json()
-            .await
-            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e.to_string()))?;
+        let (mut repo, mut repo_info): (_, HubRepoInfo) =
+            self.hf_client.fetch_repo_info(repo_id).await?;
 
         repo_info
             .siblings
-            .retain(|file| Self::should_download_hf_file(file.rfilename.as_str()));
+            .retain(|file| Self::should_download_hf_file(&file.rfilename));
         repo_info.siblings.sort_by(|left, right| {
             Self::hf_file_priority(left.rfilename.as_str())
                 .cmp(&Self::hf_file_priority(right.rfilename.as_str()))
                 .then_with(|| left.rfilename.cmp(&right.rfilename))
         });
+
+        let planned: Vec<&str> = repo_info
+            .siblings
+            .iter()
+            .map(|file| file.rfilename.as_str())
+            .collect();
+        repo.plan_snapshot(&planned)
+            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e))?;
 
         let mut config_path = None;
         let mut model_index_path = None;
@@ -205,6 +192,8 @@ impl ModelResolver {
                 "repository is missing config.json or model_index.json".to_string(),
             )
         })?;
+        repo.publish_snapshot()
+            .map_err(|e| Error::DownloadFailed(repo_id.to_string(), e))?;
         root_file
             .parent()
             .map(|path| path.to_path_buf())
@@ -216,12 +205,18 @@ impl ModelResolver {
             })
     }
 
-    fn is_hf_snapshot_complete(model_dir: &Path) -> Result<bool> {
-        let config_file = model_dir.join("config.json");
-        if config_file.is_file() {
-            let Ok(descriptor) = serde_json::from_slice(&std::fs::read(config_file)?) else {
+    pub(super) fn is_hf_snapshot_complete(model_dir: &Path) -> Result<bool> {
+        let config = model_dir.join("config.json");
+        if config.try_exists()? || config.is_symlink() {
+            let Ok(bytes) = std::fs::read(&config) else {
                 return Ok(false);
             };
+            let Ok(descriptor) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                return Ok(false);
+            };
+            if !descriptor.is_object() {
+                return Ok(false);
+            }
             if Self::normalize_config(descriptor)["model_type"] == "caramel2" {
                 return Ok([
                     "model.safetensors",
@@ -313,10 +308,13 @@ impl ModelResolver {
             else {
                 return Ok(false);
             };
-            let mut shard_names = BTreeSet::new();
-            for shard in weight_map.values().filter_map(|value| value.as_str()) {
-                shard_names.insert(shard.to_string());
-            }
+            let Some(shard_names) = weight_map
+                .values()
+                .map(|value| value.as_str())
+                .collect::<Option<BTreeSet<_>>>()
+            else {
+                return Ok(false);
+            };
             if shard_names.is_empty() {
                 return Ok(false);
             }
@@ -338,7 +336,12 @@ impl ModelResolver {
         }
 
         let safetensors = Self::find_files_with_suffix(model_dir, ".safetensors")?;
-        if safetensors.is_empty() {
+        let gguf = Self::find_files_with_suffix(model_dir, ".gguf")?;
+        if (safetensors.is_empty() && gguf.is_empty())
+            || !gguf
+                .iter()
+                .all(|path| Self::is_materialized_weight_file(path))
+        {
             return Ok(false);
         }
         for path in &safetensors {
@@ -409,16 +412,21 @@ impl ModelResolver {
     }
 
     fn should_download_hf_file(path: &str) -> bool {
-        let file_name = path.rsplit('/').next().unwrap_or(path);
-        path.ends_with(".json")
-            || path.ends_with(".safetensors")
-            || path.ends_with(".py")
-            || path.ends_with(".tiktoken")
-            || path.ends_with(".txt")
-            || path.ends_with(".jsonl")
-            || path.ends_with(".jinja")
-            || file_name == "tokenizer.model"
-            || file_name == "tiktoken.model"
+        [
+            ".json",
+            ".safetensors",
+            ".py",
+            ".tiktoken",
+            ".txt",
+            ".jsonl",
+            ".jinja",
+        ]
+        .iter()
+        .any(|suffix| path.ends_with(suffix))
+            || matches!(
+                path.rsplit('/').next(),
+                Some("tokenizer.model" | "tiktoken.model")
+            )
     }
 
     fn hf_file_priority(path: &str) -> u8 {
@@ -502,6 +510,7 @@ impl ModelResolver {
         const REVISION: &str = "35192e10a54e36eabe0a7cc57a2c1aab371cafc5";
         let repo = Repo::with_revision(REPO.to_string(), RepoType::Model, REVISION.to_string());
         let cached = self.hf_cache.repo(repo.clone());
+        let mut hub_repo = self.hf_client.repo(repo);
         // Publish tokenizer.json last, so its existence means companion files
         // were fully installed. Each link is atomic and never replaces a file.
         for filename in [
@@ -513,11 +522,9 @@ impl ModelResolver {
             let source = if direct.is_file() {
                 direct
             } else {
-                self.hf_api
-                    .repo(repo.clone())
-                    .get(filename)
-                    .await
-                    .map_err(|e| Error::DownloadFailed(REPO.to_string(), e.to_string()))?
+                hub_repo.get(filename).await.map_err(|error| {
+                    Error::DownloadFailed(REPO.to_string(), format!("{filename}: {error}"))
+                })?
             };
             let target = model_dir.join(filename);
             #[cfg(unix)]
