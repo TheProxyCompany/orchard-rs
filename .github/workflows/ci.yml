@@ -14,7 +14,7 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     # Buckshot preloads the full text/vision/media matrix concurrently. The
     runs-on: [self-hosted, pie-ci]
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       PATH: /Users/theproxycompany/.cargo/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
       PIE_REVISION: 7958310388a60d34df0e3ca1c28d67fbf1875abf
@@ -101,7 +101,7 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/orchard-rs-buckshot.log"
 
       - name: Upload Orchard failure logs
-        if: failure() && env.ORCHARD_TEST_ROOT != ''
+        if: (failure() || cancelled()) && env.ORCHARD_TEST_ROOT != ''
         uses: actions/upload-artifact@v4
         with:
           name: orchard-rs-logs-${{ github.run_id }}-${{ github.run_attempt }}
