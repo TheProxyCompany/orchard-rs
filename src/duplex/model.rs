@@ -161,18 +161,13 @@ async fn asset(repo_id: &str, revision: &str, filename: &str) -> Result<PathBuf>
     if direct.is_file() {
         return Ok(direct);
     }
-    let api = hf_hub::api::tokio::ApiBuilder::from_env()
-        .with_progress(false)
-        .build()
-        .map_err(|e| Error::HfApiInit(e.to_string()))?;
-    api.repo(Repo::with_revision(
-        repo_id.to_owned(),
-        RepoType::Model,
-        revision.to_owned(),
-    ))
-    .get(filename)
-    .await
-    .map_err(|e| Error::DownloadFailed(repo_id.into(), format!("{filename}: {e}")))
+    crate::model::hf::HfHubClient::from_env()?
+        .get_file(
+            Repo::with_revision(repo_id.to_owned(), RepoType::Model, revision.to_owned()),
+            repo_id,
+            filename,
+        )
+        .await
 }
 pub(crate) async fn resolve_files(model_id: &str) -> Result<ModelFiles> {
     let profile = architecture()?;
