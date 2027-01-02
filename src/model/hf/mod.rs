@@ -41,11 +41,15 @@ impl HfHubClient {
     }
 
     pub fn repo(&self, spec: Repo) -> ResolvedHubRepo {
-        let token = std::env::var("HF_TOKEN")
-            .ok()
-            .map(|value| value.trim().to_owned())
-            .filter(|value| !value.is_empty())
-            .or_else(|| self.cache.token());
+        let token = if public_catalog_repo(&spec.url()) {
+            None
+        } else {
+            std::env::var("HF_TOKEN")
+                .ok()
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty())
+                .or_else(|| self.cache.token())
+        };
         ResolvedHubRepo {
             client: self.clone(),
             spec,
@@ -261,6 +265,29 @@ impl ResolvedHubRepo {
             .map_err(|error| error.to_string())
     }
 
+    pub async fn read_text_file(&mut self, filename: &str) -> std::result::Result<String, String> {
+        if !snapshot::valid_filename(filename) {
+            return Err("Invalid Hub filename".into());
+        }
+        let url = self
+            .client
+            .http
+            .file_url(&self.spec, self.spec.revision(), filename)
+            .map_err(|error| error.to_string())?;
+        self.request(|hub, token, _| {
+            let url = url.clone();
+            async move {
+                let response = hub
+                    .http
+                    .send_get(url.as_str(), token.as_deref(), None, false)
+                    .await?;
+                let response = check_status(response).await?;
+                response.text().await.map_err(RequestError::from)
+            }
+        })
+        .await
+    }
+
     pub async fn get(&mut self, filename: &str) -> std::result::Result<PathBuf, String> {
         self.get_with_progress(filename, ()).await
     }
@@ -324,4 +351,13 @@ impl ResolvedHubRepo {
         })
         .await
     }
+}
+
+fn public_catalog_repo(repo_id: &str) -> bool {
+    let lower = repo_id.to_ascii_lowercase();
+    repo_id == "google/embeddinggemma-2"
+        || lower.contains("embeddinggemma")
+        || crate::model::catalog::catalog_models()
+            .iter()
+            .any(|entry| entry.id == repo_id || entry.model == repo_id)
 }

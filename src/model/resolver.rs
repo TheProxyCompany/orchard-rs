@@ -164,6 +164,14 @@ impl ModelResolver {
                 .then_with(|| left.rfilename.cmp(&right.rfilename))
         });
 
+        if let Some(shards) =
+            Self::indexed_weight_shards(&mut repo, repo_id, &repo_info.siblings).await
+        {
+            repo_info.siblings.retain(|file| {
+                !file.rfilename.ends_with(".safetensors") || shards.contains(&file.rfilename)
+            });
+        }
+
         let planned: Vec<&str> = repo_info
             .siblings
             .iter()
@@ -409,6 +417,46 @@ impl ModelResolver {
             && candidate
                 .metadata()
                 .is_ok_and(|metadata| metadata.len() > 0)
+    }
+
+    async fn indexed_weight_shards(
+        repo: &mut crate::model::hf::ResolvedHubRepo,
+        repo_id: &str,
+        siblings: &[HubRepoFile],
+    ) -> Option<BTreeSet<String>> {
+        let indexes: Vec<String> = siblings
+            .iter()
+            .filter(|file| file.rfilename.ends_with(".safetensors.index.json"))
+            .map(|file| file.rfilename.clone())
+            .collect();
+        if indexes.is_empty() {
+            return None;
+        }
+        let mut shards = BTreeSet::new();
+        for index_name in indexes {
+            match repo.read_text_file(&index_name).await {
+                Ok(text) => {
+                    if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
+                        if let Some(map) =
+                            value.get("weight_map").and_then(|value| value.as_object())
+                        {
+                            for name in map.values().filter_map(|value| value.as_str()) {
+                                shards.insert(name.to_string());
+                            }
+                        }
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(
+                        repo = repo_id,
+                        index = index_name.as_str(),
+                        %error,
+                        "Could not read the shard index; keeping every weight file"
+                    );
+                }
+            }
+        }
+        (!shards.is_empty()).then_some(shards)
     }
 
     fn should_download_hf_file(path: &str) -> bool {
